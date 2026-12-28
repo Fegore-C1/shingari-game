@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Shingari</title>
+  <meta name="description" content="Echtzeit-Taktik für kurze Runden">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shingari">
+  <meta property="og:description" content="Halte die Stellung, 90 Sekunden lang. Echtzeit-Taktik für kurze Runden, direkt im Browser.">
+  <meta property="og:url" content="https://fegore-c1.github.io/shingari-game/">
+  <meta property="og:image" content="https://fegore-c1.github.io/shingari-game/link.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070c14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Shingari">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/base.css?v=87f7b34b">
+  <link rel="stylesheet" href="css/menu.css?v=03789c24">
+  <link rel="stylesheet" href="css/battle.css?v=54e08f10">
+  <!-- modules:start -->
+  <script type="importmap">
+  { "imports": {
+    "./js/core/clock.js": "./js/core/clock.js?v=395df6ad",
+    "./js/core/dom.js": "./js/core/dom.js?v=fc0ee97c",
+    "./js/core/math.js": "./js/core/math.js?v=4814532a",
+    "./js/data/course.js": "./js/data/course.js?v=fba21a31",
+    "./js/data/forces.js": "./js/data/forces.js?v=81203525",
+    "./js/data/goals.js": "./js/data/goals.js?v=49bcb605",
+    "./js/data/missions.js": "./js/data/missions.js?v=c50e9a17",
+    "./js/data/pictures.js": "./js/data/pictures.js?v=4359c5d4",
+    "./js/data/radio.js": "./js/data/radio.js?v=f7a1ed41",
+    "./js/data/rules.js": "./js/data/rules.js?v=8f38a428",
+    "./js/data/site.js": "./js/data/site.js?v=27e76eff",
+    "./js/data/skills.js": "./js/data/skills.js?v=12a498d7",
+    "./js/data/story.js": "./js/data/story.js?v=0125f273",
+    "./js/data/supports.js": "./js/data/supports.js?v=8aabd3d0",
+    "./js/data/units.js": "./js/data/units.js?v=479eee4f",
+    "./js/main.js": "./js/main.js?v=6d9aec7f",
+    "./js/save/backup.js": "./js/save/backup.js?v=8f3a5701",
+    "./js/save/offline.js": "./js/save/offline.js?v=1926534e",
+    "./js/save/onboarding.js": "./js/save/onboarding.js?v=682d9703",
+    "./js/save/options.js": "./js/save/options.js?v=806a1544",
+    "./js/save/probe.js": "./js/save/probe.js?v=defa0fe5",
+    "./js/save/progress.js": "./js/save/progress.js?v=4c2af7cb",
+    "./js/save/session.js": "./js/save/session.js?v=09999dc6",
+    "./js/save/storage.js": "./js/save/storage.js?v=d79a3d5e",
+    "./js/sim/assault.js": "./js/sim/assault.js?v=b51bef90",
+    "./js/sim/battle.js": "./js/sim/battle.js?v=04548e1c",
+    "./js/sim/combat.js": "./js/sim/combat.js?v=74fbcb55",
+    "./js/sim/control.js": "./js/sim/control.js?v=d746f890",
+    "./js/sim/convoy.js": "./js/sim/convoy.js?v=866dc04e",
+    "./js/sim/course.js": "./js/sim/course.js?v=5e4e86f0",
+    "./js/sim/cover.js": "./js/sim/cover.js?v=b2e4662c",
+    "./js/sim/enemies.js": "./js/sim/enemies.js?v=34f2ccd5",
+    "./js/sim/finale.js": "./js/sim/finale.js?v=f375bc74",
+    "./js/sim/force.js": "./js/sim/force.js?v=c0ad77bf",
+    "./js/sim/formation.js": "./js/sim/formation.js?v=c103a4bd",
+    "./js/sim/harm.js": "./js/sim/harm.js?v=e18d2950",
+    "./js/sim/medics.js": "./js/sim/medics.js?v=93eff142",
+    "./js/sim/objectives.js": "./js/sim/objectives.js?v=3b9eb1d8",
+    "./js/sim/roller.js": "./js/sim/roller.js?v=cc2137ec",
+    "./js/sim/siege.js": "./js/sim/siege.js?v=07bc6485",
+    "./js/sim/skills.js": "./js/sim/skills.js?v=e214e5e2",
+    "./js/sim/strider.js": "./js/sim/strider.js?v=0a5cff75",
+    "./js/sim/strikes.js": "./js/sim/strikes.js?v=60b264ad",
+    "./js/sim/support.js": "./js/sim/support.js?v=356136f9",
+    "./js/sim/vehicles.js": "./js/sim/vehicles.js?v=f4fe6582",
+    "./js/ui/aim.js": "./js/ui/aim.js?v=69484103",
+    "./js/ui/backup.js": "./js/ui/backup.js?v=d38637c9",
+    "./js/ui/battle.js": "./js/ui/battle.js?v=c677244f",
+    "./js/ui/center.js": "./js/ui/center.js?v=237fcd3b",
+    "./js/ui/coach.js": "./js/ui/coach.js?v=ae14f70e",
+    "./js/ui/course.js": "./js/ui/course.js?v=e8150924",
+    "./js/ui/cutin.js": "./js/ui/cutin.js?v=f53b5b9a",
+    "./js/ui/directive.js": "./js/ui/directive.js?v=e863893e",
+    "./js/ui/feedback.js": "./js/ui/feedback.js?v=e62b030e",
+    "./js/ui/hub.js": "./js/ui/hub.js?v=b168cca3",
+    "./js/ui/hud.js": "./js/ui/hud.js?v=4009f798",
+    "./js/ui/icons.js": "./js/ui/icons.js?v=e6f8123d",
+    "./js/ui/input.js": "./js/ui/input.js?v=b95afa8d",
+    "./js/ui/map.js": "./js/ui/map.js?v=ff1fc1bb",
+    "./js/ui/previews.js": "./js/ui/previews.js?v=4cdc9518",
+    "./js/ui/radio.js": "./js/ui/radio.js?v=2ecfd599",
+    "./js/ui/report.js": "./js/ui/report.js?v=4f58797e",
+    "./js/ui/router.js": "./js/ui/router.js?v=4e6743b2",
+    "./js/ui/share.js": "./js/ui/share.js?v=b4dc6dd6",
+    "./js/ui/sound.js": "./js/ui/sound.js?v=7bc04abd",
+    "./js/ui/squad.js": "./js/ui/squad.js?v=98a904dc",
+    "./js/ui/story.js": "./js/ui/story.js?v=6e1bec3d",
+    "./js/ui/title.js": "./js/ui/title.js?v=9d9a603b",
+    "./js/ui/troops.js": "./js/ui/troops.js?v=0ea4f457",
+    "./js/ui/workshop.js": "./js/ui/workshop.js?v=fbae29b2",
+    "./js/view/advance.js": "./js/view/advance.js?v=48edb5ec",
+    "./js/view/art.js": "./js/view/art.js?v=502027b4",
+    "./js/view/bosses.js": "./js/view/bosses.js?v=2427c81a",
+    "./js/view/control.js": "./js/view/control.js?v=fa1717dc",
+    "./js/view/course.js": "./js/view/course.js?v=6df79cd4",
+    "./js/view/effects.js": "./js/view/effects.js?v=824930b4",
+    "./js/view/fallen.js": "./js/view/fallen.js?v=2cc755de",
+    "./js/view/figures.js": "./js/view/figures.js?v=4281368e",
+    "./js/view/goals.js": "./js/view/goals.js?v=e301e7d9",
+    "./js/view/ground.js": "./js/view/ground.js?v=91de1b59",
+    "./js/view/hostile.js": "./js/view/hostile.js?v=39d2aaba",
+    "./js/view/medics.js": "./js/view/medics.js?v=3c007052",
+    "./js/view/mesh.js": "./js/view/mesh.js?v=6290cbf4",
+    "./js/view/motion.js": "./js/view/motion.js?v=2fee78d1",
+    "./js/view/paint.js": "./js/view/paint.js?v=6b012556",
+    "./js/view/raster.js": "./js/view/raster.js?v=0c50503e",
+    "./js/view/renderer.js": "./js/view/renderer.js?v=4b80c943",
+    "./js/view/shells.js": "./js/view/shells.js?v=dc58a6ac",
+    "./js/view/shots.js": "./js/view/shots.js?v=af8b3a04",
+    "./js/view/siege.js": "./js/view/siege.js?v=f777c7dc",
+    "./js/view/skills.js": "./js/view/skills.js?v=50fa0a58",
+    "./js/view/soldiers.js": "./js/view/soldiers.js?v=0aa3725a",
+    "./js/view/strider.js": "./js/view/strider.js?v=1da0fcab",
+    "./js/view/structures.js": "./js/view/structures.js?v=8a3634ce",
+    "./js/view/telegraph.js": "./js/view/telegraph.js?v=d615f7de",
+    "./js/view/towers.js": "./js/view/towers.js?v=1478b952",
+    "./js/view/troops.js": "./js/view/troops.js?v=fe384978",
+    "./js/view/vehicles.js": "./js/view/vehicles.js?v=24afc568",
+    "./js/view/webgl.js": "./js/view/webgl.js?v=1851e1b7"
+  } }
+  </script>
+  <link rel="modulepreload" href="js/core/clock.js?v=395df6ad">
+  <link rel="modulepreload" href="js/core/dom.js?v=fc0ee97c">
+  <link rel="modulepreload" href="js/core/math.js?v=4814532a">
+  <link rel="modulepreload" href="js/data/course.js?v=fba21a31">
+  <link rel="modulepreload" href="js/data/forces.js?v=81203525">
+  <link rel="modulepreload" href="js/data/goals.js?v=49bcb605">
+  <link rel="modulepreload" href="js/data/missions.js?v=c50e9a17">
+  <link rel="modulepreload" href="js/data/pictures.js?v=4359c5d4">
+  <link rel="modulepreload" href="js/data/radio.js?v=f7a1ed41">
+  <link rel="modulepreload" href="js/data/rules.js?v=8f38a428">
+  <link rel="modulepreload" href="js/data/site.js?v=27e76eff">
+  <link rel="modulepreload" href="js/data/skills.js?v=12a498d7">
+  <link rel="modulepreload" href="js/data/story.js?v=0125f273">
+  <link rel="modulepreload" href="js/data/supports.js?v=8aabd3d0">
+  <link rel="modulepreload" href="js/data/units.js?v=479eee4f">
+  <link rel="modulepreload" href="js/main.js?v=6d9aec7f">
+  <link rel="modulepreload" href="js/save/backup.js?v=8f3a5701">
+  <link rel="modulepreload" href="js/save/offline.js?v=1926534e">
+  <link rel="modulepreload" href="js/save/onboarding.js?v=682d9703">
+  <link rel="modulepreload" href="js/save/options.js?v=806a1544">
+  <link rel="modulepreload" href="js/save/probe.js?v=defa0fe5">
+  <link rel="modulepreload" href="js/save/progress.js?v=4c2af7cb">
+  <link rel="modulepreload" href="js/save/session.js?v=09999dc6">
+  <link rel="modulepreload" href="js/save/storage.js?v=d79a3d5e">
+  <link rel="modulepreload" href="js/sim/assault.js?v=b51bef90">
+  <link rel="modulepreload" href="js/sim/battle.js?v=04548e1c">
+  <link rel="modulepreload" href="js/sim/combat.js?v=74fbcb55">
+  <link rel="modulepreload" href="js/sim/control.js?v=d746f890">
+  <link rel="modulepreload" href="js/sim/convoy.js?v=866dc04e">
+  <link rel="modulepreload" href="js/sim/course.js?v=5e4e86f0">
+  <link rel="modulepreload" href="js/sim/cover.js?v=b2e4662c">
+  <link rel="modulepreload" href="js/sim/enemies.js?v=34f2ccd5">
+  <link rel="modulepreload" href="js/sim/finale.js?v=f375bc74">
+  <link rel="modulepreload" href="js/sim/force.js?v=c0ad77bf">
+  <link rel="modulepreload" href="js/sim/formation.js?v=c103a4bd">
+  <link rel="modulepreload" href="js/sim/harm.js?v=e18d2950">
+  <link rel="modulepreload" href="js/sim/medics.js?v=93eff142">
+  <link rel="modulepreload" href="js/sim/objectives.js?v=3b9eb1d8">
+  <link rel="modulepreload" href="js/sim/roller.js?v=cc2137ec">
+  <link rel="modulepreload" href="js/sim/siege.js?v=07bc6485">
+  <link rel="modulepreload" href="js/sim/skills.js?v=e214e5e2">
+  <link rel="modulepreload" href="js/sim/strider.js?v=0a5cff75">
+  <link rel="modulepreload" href="js/sim/strikes.js?v=60b264ad">
+  <link rel="modulepreload" href="js/sim/support.js?v=356136f9">
+  <link rel="modulepreload" href="js/sim/vehicles.js?v=f4fe6582">
+  <link rel="modulepreload" href="js/ui/aim.js?v=69484103">
+  <link rel="modulepreload" href="js/ui/backup.js?v=d38637c9">
+  <link rel="modulepreload" href="js/ui/battle.js?v=c677244f">
+  <link rel="modulepreload" href="js/ui/center.js?v=237fcd3b">
+  <link rel="modulepreload" href="js/ui/coach.js?v=ae14f70e">
+  <link rel="modulepreload" href="js/ui/course.js?v=e8150924">
+  <link rel="modulepreload" href="js/ui/cutin.js?v=f53b5b9a">
+  <link rel="modulepreload" href="js/ui/directive.js?v=e863893e">
+  <link rel="modulepreload" href="js/ui/feedback.js?v=e62b030e">
+  <link rel="modulepreload" href="js/ui/hub.js?v=b168cca3">
+  <link rel="modulepreload" href="js/ui/hud.js?v=4009f798">
+  <link rel="modulepreload" href="js/ui/icons.js?v=e6f8123d">
+  <link rel="modulepreload" href="js/ui/input.js?v=b95afa8d">
+  <link rel="modulepreload" href="js/ui/map.js?v=ff1fc1bb">
+  <link rel="modulepreload" href="js/ui/previews.js?v=4cdc9518">
+  <link rel="modulepreload" href="js/ui/radio.js?v=2ecfd599">
+  <link rel="modulepreload" href="js/ui/report.js?v=4f58797e">
+  <link rel="modulepreload" href="js/ui/router.js?v=4e6743b2">
+  <link rel="modulepreload" href="js/ui/share.js?v=b4dc6dd6">
+  <link rel="modulepreload" href="js/ui/sound.js?v=7bc04abd">
+  <link rel="modulepreload" href="js/ui/squad.js?v=98a904dc">
+  <link rel="modulepreload" href="js/ui/story.js?v=6e1bec3d">
+  <link rel="modulepreload" href="js/ui/title.js?v=9d9a603b">
+  <link rel="modulepreload" href="js/ui/troops.js?v=0ea4f457">
+  <link rel="modulepreload" href="js/ui/workshop.js?v=fbae29b2">
+  <link rel="modulepreload" href="js/view/advance.js?v=48edb5ec">
+  <link rel="modulepreload" href="js/view/art.js?v=502027b4">
+  <link rel="modulepreload" href="js/view/bosses.js?v=2427c81a">
+  <link rel="modulepreload" href="js/view/control.js?v=fa1717dc">
+  <link rel="modulepreload" href="js/view/course.js?v=6df79cd4">
+  <link rel="modulepreload" href="js/view/effects.js?v=824930b4">
+  <link rel="modulepreload" href="js/view/fallen.js?v=2cc755de">
+  <link rel="modulepreload" href="js/view/figures.js?v=4281368e">
+  <link rel="modulepreload" href="js/view/goals.js?v=e301e7d9">
+  <link rel="modulepreload" href="js/view/ground.js?v=91de1b59">
+  <link rel="modulepreload" href="js/view/hostile.js?v=39d2aaba">
+  <link rel="modulepreload" href="js/view/medics.js?v=3c007052">
+  <link rel="modulepreload" href="js/view/mesh.js?v=6290cbf4">
+  <link rel="modulepreload" href="js/view/motion.js?v=2fee78d1">
+  <link rel="modulepreload" href="js/view/paint.js?v=6b012556">
+  <link rel="modulepreload" href="js/view/raster.js?v=0c50503e">
+  <link rel="modulepreload" href="js/view/renderer.js?v=4b80c943">
+  <link rel="modulepreload" href="js/view/shells.js?v=dc58a6ac">
+  <link rel="modulepreload" href="js/view/shots.js?v=af8b3a04">
+  <link rel="modulepreload" href="js/view/siege.js?v=f777c7dc">
+  <link rel="modulepreload" href="js/view/skills.js?v=50fa0a58">
+  <link rel="modulepreload" href="js/view/soldiers.js?v=0aa3725a">
+  <link rel="modulepreload" href="js/view/strider.js?v=1da0fcab">
+  <link rel="modulepreload" href="js/view/structures.js?v=8a3634ce">
+  <link rel="modulepreload" href="js/view/telegraph.js?v=d615f7de">
+  <link rel="modulepreload" href="js/view/towers.js?v=1478b952">
+  <link rel="modulepreload" href="js/view/troops.js?v=fe384978">
+  <link rel="modulepreload" href="js/view/vehicles.js?v=24afc568">
+  <link rel="modulepreload" href="js/view/webgl.js?v=1851e1b7">
+  <!-- modules:end -->
+</head>
+<body data-screen="hub">
+  <div id="title" role="img" aria-label="Shingari"><small>Testversion 4</small></div>
+
+  <header id="shell">
+    <b class="brand"><span lang="ja">殿軍</span> Shingari</b><h1 id="place"></h1>
+    <div id="wallet"><span><b id="credits">0</b> CR</span><span><b id="tech">0</b> TP</span></div>
+  </header>
+
+  <section id="hub" class="view">
+    <div id="scene">
+      <img id="scenery" src="art/hq.webp" alt="" width="941" height="1672">
+      <div class="motion" aria-hidden="true">
+        <i class="rain"></i><i class="alarm"></i><i class="drone" style="--x:93.9%;--y:13.6%"></i><i class="drone" style="--x:64.3%;--y:15.4%;--d:-.7s"></i><i class="drone" style="--x:79%;--y:16.7%;--d:-1.3s"></i>
+        <i class="screen" style="--x:57.4%;--y:43.4%"></i><i class="screen" style="--x:55.5%;--y:54.4%;--d:-1.9s"></i>
+        <i class="hologram"></i><i class="beam"></i>
+      </div>
+      <button class="spot gold" id="spotDojo" data-go="dojo" data-name="Ausbildung: Truppen trainieren" style="--x:13.3%;--y:43.4%"><i></i><span>Ausbildung</span></button>
+      <button class="spot left" id="spotLab" data-go="lab" data-name="Entwicklung: Ausrüstung verbessern" style="--x:87%;--y:37.2%"><i></i><span>Entwicklung</span></button>
+      <button class="spot white" id="spotRadio" data-name="Kommunikation: Funkspruch anhören" style="--x:45.7%;--y:52.8%"><i></i><span>Kommunikation</span></button>
+      <button class="spot table" id="spotTable" data-go="map" aria-label="Kartentisch: Missionen öffnen" style="--x:51.8%;--y:69.8%"><i></i><span id="tableName">Missionen</span></button>
+    </div>
+    <div class="dock">
+      <div class="spots">
+        <button class="spot" id="spotCenter" data-go="center" aria-label="Zentrum: Einstellungen, App und Spielstand"><i></i><span>Zentrum <em id="centerNews"></em></span></button>
+        <button class="spot left" id="spotFeedback" data-go="feedback" aria-label="Feedback zur Testversion geben"><i></i><span>Feedback</span></button>
+      </div>
+      <div id="radio" hidden>
+        <div class="caller" aria-hidden="true"></div>
+        <div><b id="radioWho"></b><p id="radioLine" aria-live="polite"></p>
+          <div class="pair"><button id="radioNext"></button><button id="radioClose">Schließen</button></div></div>
+      </div>
+      <button id="quick" class="go">Ausrücken<sub id="quickInfo"></sub></button>
+      <div id="offer" hidden>
+        <div class="caller" aria-hidden="true"></div>
+        <div><b>Einsatzzentrale</b><p>Sichere den südlichen Kontrollpunkt, bis die Versorgungstransporte durch sind. Dabei lernst du alle Grundlagen.</p></div>
+        <button id="offerGo" class="go" data-go="course">Einführung starten<sub>empfohlen · 2 bis 3 Minuten</sub></button>
+        <button id="offerSkip">Direkt zu Mission 01</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="story" class="view" hidden>
+    <img id="storyPicture" alt="" width="1122" height="1402">
+    <div class="pair"><button id="storySound"></button><button id="storySkip">Überspringen</button></div>
+    <div id="storyLine" hidden aria-live="polite"><b id="storyWho"></b><p id="storyWords"></p></div>
+  </section>
+
+  <section id="map" class="view page" hidden>
+    <nav id="chapters" class="row" aria-label="Kapitel"></nav>
+    <div id="table">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="routeLine" vector-effect="non-scaling-stroke"/></svg>
+      <div id="nodes"></div>
+    </div>
+    <article id="task" class="mission">
+      <div class="line"><small id="taskPlace"></small><small id="taskKind" class="mark"></small></div>
+      <div class="line"><h2 id="taskName"></h2><span id="taskStars"></span></div>
+      <p id="taskBrief"></p><p id="taskIntel" class="fine"></p><p id="taskNote" class="fine"></p>
+      <div class="pair"><button id="mapStart" class="go">Ausrücken</button><button id="mapSquad" data-go="squad">Formation</button></div>
+    </article>
+    <div class="dock"><button data-go="hub">← Zurück zur Zentrale</button></div>
+  </section>
+
+  <section id="work" class="view page" hidden>
+    <p id="tip"></p><p role="status" id="notice"></p>
+    <article id="courseCard" class="panel" hidden><img src="art/learn-squad.webp" width="480" height="427" alt=""><div><small>Mission 00</small><h2>Einführung</h2><p class="fine">Alle Grundlagen, ohne Wertung</p></div>
+      <button id="courseAgain" data-go="course">Starten</button><button id="courseFirst" class="quiet"></button></article>
+    <div id="roster"></div>
+    <details id="basics" class="panel" hidden><summary>Grundlagen nachlesen</summary><div id="basicsList"></div></details>
+    <div class="dock"><button data-go="hub">← Zurück zur Zentrale</button></div>
+  </section>
+
+  <section id="squad" class="view page" hidden>
+    <article id="orderCard" class="mission"><small id="orderPlace"></small><h2 id="orderName"></h2><p id="orderBrief"></p>
+      <div class="intel"><b>Zu erwarten</b><ul id="forces"></ul><p id="orderFinale" class="fine"></p></div><p id="orderGoals" class="fine"></p><p id="orderHint" class="fine"></p></article>
+    <article id="novelty" hidden><div></div><p><b></b><span></span></p></article>
+    <div class="caption"><h3>Starttruppe</h3><span>10 / 10 Plätze</span></div>
+    <p id="artState" role="status"></p><button hidden id="retryArt">Bilder neu laden</button>
+    <div id="units" class="units"></div><p id="effects" class="gain"></p>
+    <div class="block"><div class="caption"><h3>Unterstützung</h3><span id="kitCount"></span></div>
+      <div id="kit"></div><p id="kitNote" class="fine"></p></div>
+    <div class="caption"><h3>Kommandant</h3></div>
+    <div id="leaders" class="heads"></div>
+    <article id="leader" class="leader"><h4 id="leaderName"></h4><p id="epithet" class="nick"></p><p id="perks" class="perks gain"></p><p id="ability" class="ability"></p></article>
+    <div class="caption"><h3>Startbonus</h3></div>
+    <div id="bonus" class="row"><button>+20 % Feuerkraft</button><button>+30 % Rekrutierung</button></div>
+    <div id="probe" class="block" hidden><div class="caption"><h3>Testmodus</h3><span>Ausbau</span></div>
+      <div id="stages" class="row"><button>Keiner</button><button>Üblich</button><button>Voll</button><button>Eigener</button></div>
+      <p class="fine">Alle Missionen, Kommandanten und Unterstützungen sind offen. „Üblich“ ist der Stand, den Spieler bei dieser Mission meist haben.</p></div>
+    <div class="dock pair"><button id="squadBack">← Zurück</button><button id="squadStart" class="go" disabled>Ausrücken</button></div>
+  </section>
+
+  <section id="course" class="view page" hidden>
+    <article id="courseHead" class="mission"><small id="coursePlace"></small><h2 id="courseName"></h2><p id="courseOrder"></p></article>
+    <div class="caption"><h3>Starttruppe</h3><span>geliehen, dein Spielstand bleibt</span></div>
+    <div class="seats"><img src="art/learn-squad.webp" width="480" height="427" alt=""><p class="fine">Der Transport hat 10 Plätze. Ein Ranger braucht einen, ein Titan drei, ein Colossus alle zehn. Jede Truppe ist gegen andere Gegner stark.</p></div>
+    <div id="courseUnits" class="units"></div>
+    <div class="caption"><h3>Startbonus</h3><span>gilt für diesen Einsatz</span></div>
+    <div id="courseBonus" class="row"><button>+20 % Feuerkraft</button><button>+30 % Rekrutierung</button></div>
+    <div class="caption"><h3>Kommandant</h3><span>alle vier zum Ausprobieren</span></div>
+    <div id="courseLeaders" class="heads"></div>
+    <p id="courseLeader" class="gain"></p>
+    <div class="dock pair"><button data-go="hub">← Zurück</button><button id="courseStart" class="go" disabled></button></div>
+  </section>
+
+  <section id="center" class="view page" hidden>
+    <article class="panel"><h2>Zentrale</h2>
+      <label class="switch">Beschriftungen anzeigen<input type="checkbox" id="optLabels"></label>
+      <label class="switch">Weniger Bewegung<input type="checkbox" id="optCalm"></label>
+      <label class="switch">Geräusche in Story-Szenen<input type="checkbox" id="optSound"></label></article>
+    <article class="panel"><h2>Offline spielen</h2>
+      <p id="offlineText" role="status"></p><i id="offlineBar" hidden></i>
+      <button id="offlineGo" class="go" hidden></button>
+      <div id="offlineSteps" hidden><ol><li>Diese Seite in Safari öffnen und auf „Teilen“ tippen.</li><li>„Zum Home-Bildschirm“ wählen. „Als Web-App öffnen“ eingeschaltet lassen.</li><li>Die App einmal mit Internet starten, bis dort „Offline bereit“ steht.</li></ol>
+        <p class="fine">Die App beginnt mit einem eigenen Spielstand. Kopiere deinen Stand vorher unten und spiele ihn in der App ein.</p></div>
+      <button id="offlineRemove" class="quiet" hidden>Offline-Speicher entfernen</button></article>
+    <article class="panel"><h2>Spielstand sichern</h2>
+      <p id="saveNow"></p>
+      <div class="pair"><button id="saveCopy">Sicherung kopieren</button><button id="saveShare">Als Datei sichern</button></div>
+      <p id="saveSaid" class="gain" role="status"></p><textarea id="saveCode" rows="3" readonly hidden aria-label="Sicherungscode"></textarea></article>
+    <article class="panel"><h2>Wiederherstellen</h2>
+      <textarea id="loadCode" rows="3" placeholder="Sicherungscode einfügen" autocapitalize="off" spellcheck="false" aria-label="Sicherungscode einfügen"></textarea>
+      <input type="file" id="loadFile" class="unseen" accept=".txt,text/plain"><label for="loadFile" class="button">Datei wählen</label>
+      <div id="loadFound" hidden></div><button id="loadUndo" class="quiet" hidden>Vorherigen Stand zurückholen</button></article>
+    <p class="release">Shingari <span id="release">Testversion 4</span> · <span id="build">03d9860</span></p>
+    <div class="dock"><button data-go="hub">← Zurück zur Zentrale</button></div>
+  </section>
+
+  <section id="feedback" class="view page" hidden>
+    <article class="panel"><h2>Wie spielt es sich?</h2>
+      <textarea id="feedbackText" rows="4" maxlength="1000" placeholder="Was war gut, unklar oder kaputt?" aria-label="Dein Feedback"></textarea>
+      <div id="rating" class="row" role="group" aria-label="Schwierigkeit"><button>Zu leicht</button><button>Passt</button><button>Zu schwer</button></div>
+      <div class="pair"><button id="feedbackShare" class="go">Teilen</button><a id="feedbackIssue" class="button" target="_blank" rel="noopener">Bei GitHub melden</a></div>
+      <p id="feedbackSaid" class="gain" role="status"></p><textarea id="feedbackCopy" rows="5" readonly hidden aria-label="Text zum Kopieren"></textarea>
+      <p class="fine">„Teilen“ schickt den Text an wen du willst, am besten dorthin, wo du den Link bekommen hast. GitHub braucht ein Konto, und die Meldung ist öffentlich lesbar.</p>
+      <p class="fine">Das geht mit:</p><p id="feedbackFacts" class="fine"></p></article>
+    <article class="panel"><h2>Mitspieler einladen</h2>
+      <button id="inviteShare">Link zum Spiel teilen</button><p id="inviteSaid" class="gain" role="status"></p></article>
+    <article class="panel"><h2>Deine Daten</h2>
+      <p class="fine">Dein Fortschritt bleibt auf diesem Gerät. Das Spiel zählt keine Besuche, zeigt keine Werbung und schickt nichts von selbst ab. Die Seite liegt bei GitHub, dort wird beim Aufruf deine IP-Adresse verarbeitet. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutz bei GitHub</a></p>
+      <p id="imprint" class="fine"></p></article>
+    <div class="dock"><button data-go="hub">← Zurück zur Zentrale</button></div>
+  </section>
+
+  <section id="battle" class="view" hidden>
+    <div id="stage"><canvas id="world" width="675" height="1200"></canvas><canvas id="field" width="900" height="1600"></canvas></div>
+    <div id="hud"><b id="clock"></b><span id="size"></span><div id="evac"></div><button id="pause" aria-label="Pause">Ⅱ</button></div>
+    <div id="cutin" hidden aria-hidden="true"><b></b></div><div id="note"></div><button id="march" hidden></button><div id="bar"></div><div id="banner" hidden></div>
+    <div id="coach" hidden><div class="sign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4M7.5 12.5a6.4 6.4 0 0 1 0-9m9 0a6.4 6.4 0 0 1 0 9M4.7 15.3a10.4 10.4 0 0 1 0-14.6m14.6 0a10.4 10.4 0 0 1 0 14.6M8 21h8"/></svg><img id="coachPicture" alt="" hidden></div>
+      <div class="call"><small id="coachStep"></small><b id="coachTitle"></b><p id="coachWords" aria-live="polite"></p><p id="coachMore" class="fine"></p></div>
+      <div class="pair"><button id="coachSkip" class="quiet">Aussteigen</button><button id="coachGo" class="go">Verstanden</button></div></div>
+    <div id="overlay" hidden><article id="panel" role="dialog" aria-modal="true"></article></div>
+  </section>
+  <script type="module" src="js/main.js?v=6d9aec7f"></script>
+</body>
+</html>

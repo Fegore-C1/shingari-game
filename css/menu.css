@@ -1,0 +1,194 @@
+/* Menus: one column in the shape of a phone, on every screen. */
+body::before { content:""; position:fixed; inset:-30px; background:url(../art/hq.webp) center/cover; filter:blur(18px) brightness(.32) }
+.page,#hub { position:fixed; inset:0; width:min(100%,540px); margin:auto }
+.page { padding:calc(var(--top) + 6px) 14px 0; overflow:hidden auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; background:linear-gradient(#050c16e0,#050c16b8 30%,#050c16f2) }
+.page { animation:open .26s ease-out }
+@keyframes open { from { opacity:0; transform:scale(.97) } }
+.dock { position:sticky; bottom:0; z-index:3; margin:auto -14px 0; padding:14px 14px var(--low); background:linear-gradient(transparent,#050c16 30%) }
+.dock>button { width:100% }
+.panel,.mission,#roster section { background:var(--panel); border:1px solid var(--line); border-top:2px solid var(--c); padding:14px }
+.gain { color:var(--c); font-size:14px }
+.fine { color:var(--muted); font-size:13px }
+.line { display:flex; justify-content:space-between; align-items:center; gap:10px }
+
+/* Head line with name and credit */
+#shell { position:fixed; z-index:3; inset:0 0 auto; width:min(100%,540px); margin:auto; height:var(--top); padding:env(safe-area-inset-top) 16px 0; display:flex; align-items:center; justify-content:space-between; pointer-events:none; background:linear-gradient(#050910f2 60%,transparent) }
+.brand { font-size:18px; letter-spacing:.16em; text-transform:uppercase; white-space:nowrap }
+.brand span { letter-spacing:0; font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP",sans-serif }
+#place { font-size:22px }
+body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
+:is([data-screen=battle],[data-screen=story]) #shell,body:is([data-screen=battle],[data-screen=story])::before { display:none }
+#wallet { display:flex; gap:12px; font-size:13px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--a) }
+#wallet span+span { color:var(--c) }
+#wallet b { font-size:15px }
+
+/* Logo */
+#title { position:fixed; z-index:9; inset:0; background:#06050a url(../art/title.webp) center 46%/cover no-repeat; cursor:pointer }
+#title small { position:absolute; inset:auto 0 calc(26px + env(safe-area-inset-bottom)); text-align:center; color:#d9e4ee; animation:fade 1s .4s backwards }
+#title.waiting small { visibility:hidden } #title.waiting::after { content:"Tippen zum Starten"; position:absolute; inset:auto 0 calc(24px + env(safe-area-inset-bottom)); text-align:center; font-weight:700; font-size:17px; color:#fff6e8; animation:call 1.2s ease-in-out infinite alternate } @keyframes call { from { opacity:.45 } }
+@media(min-aspect-ratio:7/10) { #title { background-size:auto 100% } }
+@keyframes fade { from { opacity:0 } }
+
+/* Command centre. All places are given in percent of the picture. */
+#hub { overflow:hidden; container-type:size; width:min(100%,540px,max(300px,70vh)) }
+/* On short screens the picture moves up, so the table stays above the button. */
+#scene { position:absolute; left:50%; top:min(0px,100vh - 124vw - 185px); top:min(0px,100cqh - 124cqw - 185px); translate:-50% 0; width:max(100vw,56.28vh); width:max(100cqw,56.28cqh); aspect-ratio:941/1672 }
+#scenery { display:block; width:100%; height:100% }
+.motion { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+.motion i { position:absolute; will-change:opacity }
+.rain { left:7%; top:0; width:93%; height:30%; overflow:hidden; clip-path:polygon(0 36%,54% 15%,100% 0,100% 100%,0 100%); mask-image:linear-gradient(#000 60%,transparent); -webkit-mask-image:linear-gradient(#000 60%,transparent) }
+.rain::before { content:""; position:absolute; inset:-240px 0 0 -60px; opacity:.34; background:repeating-linear-gradient(104deg,transparent 0 17px,#bedcff8c 17px 18px,transparent 18px 31px) 0 0/60px 240px; animation:rain .9s linear infinite }
+@keyframes rain { to { transform:translate(-60px,240px) } }
+.alarm { left:-9%; top:12.6%; width:28%; aspect-ratio:1; background:radial-gradient(closest-side,#ff283ccc,transparent); animation:pulse 1.6s ease-in-out infinite }
+.drone,.screen { left:var(--x); top:var(--y); translate:-50% -50% }
+.drone { width:9px; height:9px; border-radius:50%; background:radial-gradient(closest-side,#fff3d6,#ffb45c80 50%,transparent); animation:blink 2.1s var(--d,0s) steps(1) infinite }
+@keyframes blink { 62% { opacity:.1 } 74% { opacity:1 } 80% { opacity:.1 } 90% { opacity:1 } }
+.screen { width:15%; aspect-ratio:1.5; background:radial-gradient(closest-side,#6fe9ff59,transparent); animation:pulse 2.9s var(--d,0s) ease-in-out infinite }
+.hologram { left:13%; top:63%; width:87%; height:17.4%; border-radius:50%; overflow:hidden; background:radial-gradient(closest-side,#28e6f073,transparent); animation:glow 3.4s ease-in-out infinite }
+.hologram::before { content:""; position:absolute; inset:0 auto 0 0; width:22%; background:linear-gradient(90deg,transparent,#a8fff64d); animation:sweep 4.6s linear infinite }
+@keyframes sweep { from { transform:translateX(-100%) } to { transform:translateX(560%) } }
+.beam { left:66.6%; top:55.2%; width:1.1%; height:10%; background:linear-gradient(transparent,#ff4256 40%,#ff8f9a); filter:blur(1px); animation:pulse 1.6s ease-in-out infinite }
+@keyframes pulse { 0%,100% { opacity:.18 } 50% { opacity:.95 } }
+@keyframes glow { 0%,100% { opacity:.4 } 50% { opacity:.95 } }
+
+/* Spots: a light on the thing and a label. The light pulses when there is news. */
+.spot { --tone:var(--c); position:absolute; left:var(--x); top:var(--y); translate:-22px -50%; display:flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 0 0 15px; background:none!important; border:0; box-shadow:none }
+.spot.gold,.spot.table { --tone:var(--a) } .spot.white { --tone:#f6f1e8 }
+.spot.left { flex-direction:row-reverse; translate:calc(-100% + 22px) -50%; padding:0 15px 0 0 }
+.spot i { position:relative; flex:none; width:14px; height:14px; border-radius:50%; background:radial-gradient(var(--tone) 38%,transparent 42%); box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 55%,transparent),0 0 12px var(--tone) }
+.spot.news i::after,.spot.table i::after { content:""; position:absolute; inset:0; border:2px solid var(--tone); border-radius:50%; animation:ping 1.8s ease-out infinite }
+@keyframes ping { from { opacity:.95 } to { transform:scale(2.7); opacity:0 } }
+.spot span { padding:7px 10px; background:#070c14e0; border:1px solid var(--tone); font-size:14px; white-space:nowrap }
+.spot.news span { box-shadow:0 0 14px color-mix(in srgb,var(--tone) 45%,transparent) }
+.spot.table { flex-direction:column; translate:-50% -22px; gap:9px; padding:11px 0 0 }
+.spot.table i { width:22px; height:22px }
+.spot.table span { padding:9px 14px; border-width:2px; font-size:17px }
+.spot em { font-style:normal; color:var(--a) } .spot em:not(:empty)::before { content:"· " }
+.plain .spot span { position:absolute; opacity:0; pointer-events:none }
+#hub .dock { position:absolute; inset:auto 0 0; margin:0; padding-top:0; background:linear-gradient(transparent,#050a12e6 60%) }
+.spots { display:flex; justify-content:space-between; margin:0 -8px 6px }
+.spots .spot { position:relative; left:0; top:0; translate:none }
+/* An open call takes the place of both. */
+.spots:has(+#radio:not([hidden])) { display:none }
+#quick { min-height:62px; font-size:20px }
+
+#radio { display:grid; grid-template-columns:84px 1fr; gap:12px; margin-bottom:10px; padding:12px; background:#081522; border:1px solid var(--line); border-left:3px solid var(--c); animation:open .22s ease-out }
+.caller { height:104px; border:1px solid var(--line); background:url(../art/hq.webp) 46.5% 43%/520% auto }
+#radio b { color:var(--c); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
+#radio p { min-height:4.2em; margin:3px 0 8px; font-size:15px }
+#radio button { min-height:44px; font-size:14px; padding:4px 6px }
+
+/* Quiet scenes: a slow camera over one painting, words like subtitles. */
+#story { position:fixed; inset:0; overflow:hidden; background:#050b13; cursor:pointer; user-select:none; -webkit-user-select:none }
+#storyPicture { --at:translate(calc((100vw - 100%*var(--z1))*var(--x1)),calc((100dvh - 100%*var(--z1))*var(--y1))) scale(var(--z1));
+  position:absolute; left:0; top:0; width:auto; max-width:none; min-width:100%; height:100%; object-fit:cover; object-position:50% 38%; transform-origin:0 0; transform:var(--at) }
+#storyPicture.moving { animation:pan var(--length) cubic-bezier(.4,0,.35,1) both }
+@keyframes pan { from { transform:translate(calc((100vw - 100%*var(--z0))*var(--x0)),calc((100dvh - 100%*var(--z0))*var(--y0))) scale(var(--z0)) } to { transform:var(--at) } }
+#story::before,#story::after { content:""; position:absolute; z-index:1; inset:0; pointer-events:none; background:linear-gradient(#050b1359,transparent 10% 50%,#050b13d9 80%,#050b13f2) }
+#story::after { z-index:3; background:#050b13; animation:dawn 1.6s ease-out both } @keyframes dawn { to { opacity:0 } }
+/* Nothing lies over the face, so words and buttons share the lower edge. */
+#story .pair { position:absolute; z-index:2; left:50%; translate:-50% 0; bottom:max(12px,env(safe-area-inset-bottom)); width:min(90%,560px); justify-content:space-between } #story button { flex:none; min-height:44px; padding:6px 13px; font-size:14px; font-weight:500; background:#07111cb3; border-color:#ffffff38 }
+#storyLine { position:absolute; z-index:2; left:50%; bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px); translate:-50% 0; width:min(90%,560px); padding-left:14px; border-left:3px solid var(--a); animation:fade .5s ease-out }
+#storyLine b { display:block; margin-bottom:4px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--a) } #storyLine p { font-size:clamp(18px,4.9vw,22px); line-height:1.35; text-wrap:pretty; text-shadow:0 1px 8px #000 }
+#storyLine:not([data-who=Einsatzzentrale]) { border-color:var(--c) } #storyLine:not([data-who=Einsatzzentrale]) b { color:var(--c) }
+
+/* The first decision of a new player, in place of the start button. */
+#offer { display:grid; grid-template-columns:104px 1fr; gap:10px 12px; padding:12px; background:#081522; border:1px solid var(--line); border-left:3px solid var(--a) }
+#offer>button { grid-column:1/-1 } #offer p { font-size:15px; line-height:1.35 } #offer b { color:var(--c); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
+#offer .caller { height:auto; min-height:118px } #offer button { min-height:44px } #offer .go { min-height:58px; font-size:19px }
+/* Settings and a backup from another device stay within reach, the call to the
+   first mission comes after the decision. */
+#hub:has(#offer:not([hidden])) #spotRadio { display:none }
+#radio:not([hidden])~#offer { display:none!important }
+
+/* Missions on the table */
+#map::before { content:""; position:absolute; z-index:-1; inset:0 auto auto 0; width:100%; aspect-ratio:390/774; background:url(../art/hq.webp) 57% 100%/231% auto; mask-image:linear-gradient(#0004 6%,#000 22% 62%,transparent 88%); -webkit-mask-image:linear-gradient(#0004 6%,#000 22% 62%,transparent 88%) }
+#map { background:#050c16; isolation:isolate; gap:8px }
+#chapters button { padding:4px; min-height:44px; font-size:14px }
+#table { position:relative; flex:1 0 232px; max-height:420px; margin:6px 0 }
+#table svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+#routeLine { stroke:var(--c); stroke-width:2.5; stroke-dasharray:7 7; stroke-linecap:butt; animation:march 1.2s linear infinite }
+@keyframes march { to { stroke-dashoffset:-14 } }
+#nodes button { --tone:#7f9cb2; position:absolute; translate:-50% -50%; width:50px; height:50px; min-height:0; padding:0; border-radius:50%; font-size:17px; color:#dbe6ef; background:#0a1e2df2; border:2px solid var(--tone); box-shadow:0 0 0 4px #050c1680 }
+#nodes .done { --tone:var(--c); color:#fff } #nodes .open { --tone:#f6f1e8; color:#fff }
+#nodes .far { color:#a4b5c4 }
+#nodes .chosen { background:var(--a); border-color:#ffe1bd; color:#15100a; box-shadow:0 0 22px #ffa64d99 }
+#nodes .chosen::after { content:""; position:absolute; inset:-3px; border:3px solid var(--a); border-radius:50%; animation:ping 1.7s ease-out infinite }
+#nodes i { position:absolute; left:50%; top:100%; translate:-50% -2px; font:12px/1 Arial; color:var(--a); text-shadow:0 1px 3px #000,0 0 3px #000; white-space:nowrap }
+.mission { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:7px }
+.mission::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,#081522 30%,#0815228c),var(--map) center 22%/cover }
+.mission h2 { font-size:27px }
+.mission p { font-size:14px; line-height:1.35; color:#dbe6ef }
+.mission .fine { font-size:12.5px; color:#b9cad8 }
+.mark { color:var(--c) }
+#taskStars { color:var(--a); font:19px/1 Arial; letter-spacing:2px; white-space:nowrap }
+#orderHint { color:var(--c) }
+.intel { display:grid; gap:5px; padding:8px 0; border-block:1px solid var(--line) } .intel b { font-size:12px; letter-spacing:.06em; color:var(--c); text-transform:uppercase }
+#orderGoals { white-space:pre-wrap; color:var(--a) }
+#forces { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:5px }
+#forces li { padding:4px 8px; background:#050d17cc; border:1px solid var(--line); font-size:13px; font-weight:700; white-space:nowrap }
+#forces i { margin-left:6px; font:10px/1 Arial; letter-spacing:1px; color:var(--a) }
+
+/* Training and development are the same list. Training takes place in the hall:
+   its windows above, the cards on its floor. */
+#work { isolation:isolate }
+[data-screen=dojo] #work::before { content:""; position:fixed; z-index:-1; inset:0; width:min(100%,540px); margin:auto; background:linear-gradient(#050c1640,transparent 14%,transparent 30%,#050c16a0 46%,#050c16d9 60%,#0b1018 78%),url(../art/hall.webp) 0 max(-36vw,-194px)/100% auto no-repeat,#0b1018 }
+[data-screen=dojo] #work { background:none } [data-screen=dojo] #tip { margin-top:clamp(70px,19vh,190px); padding:9px 12px; background:#081522d9; border-left:3px solid var(--a) }
+[data-screen=dojo] #roster section { background:#081522e0 }
+#tip { font-size:14px; color:#dbe6ef }
+#notice { color:var(--c); font-size:14px }
+#roster { display:grid; gap:10px }
+#roster section { display:grid; grid-template-columns:92px 1fr; gap:10px 14px; align-items:center; padding:12px }
+.sigil { display:grid; place-items:center; align-self:stretch; color:var(--c); background:radial-gradient(#24485a,transparent 72%) }
+.sigil canvas { width:100% } .sigil svg { width:50px }
+.spec { min-width:0 } .spec small { display:block; color:var(--muted); font-size:11px; letter-spacing:.02em; text-transform:none }
+.spec h2 { font-size:20px; margin:1px 0 3px } .spec p { font-size:14px }
+.tier { color:var(--a); font-size:13px; font-weight:700 } .tier span { font-family:Arial,sans-serif; letter-spacing:2px }
+#roster button { grid-column:1/-1; min-height:44px } #roster button:not(:disabled) { color:#15100a; background:linear-gradient(90deg,#ffb866,#ff8f38); border:0 }
+
+/* Formation */
+#squad { gap:9px }
+.caption { display:flex; justify-content:space-between; align-items:baseline; margin-top:5px } .caption h3 { font-size:17px } .caption span { font-size:13px; color:var(--a) }
+.heads,.units,#kit { display:grid; gap:7px; grid-template-columns:repeat(4,1fr) } .units { grid-template-columns:repeat(3,1fr) }
+.heads button,.units button,#kit button { position:relative; padding:0 2px 8px; overflow:hidden; font-size:13px }
+.headshot { display:block; aspect-ratio:1; margin:0 -2px 6px; overflow:hidden } .headshot img { display:block; width:100%; height:auto }
+.heads button:disabled img { filter:saturate(.35) brightness(.62) }
+.heads [data-need]:not([data-need=""])::after,#kit [data-need]:not([data-need=""])::after { content:"nach Mission " attr(data-need); position:absolute; inset:0 0 auto; padding:3px 0; font-size:10.5px; background:#050c16d9; color:#dbe6ef }
+.units canvas { display:block; width:min(100%,104px); margin:2px auto 0 } .units b { display:block; min-height:2.4em } .units sub { color:var(--muted); font-size:11px; font-weight:500; margin-top:3px }
+.block { display:grid; gap:9px } .block[hidden] { display:none }
+#kit button { display:flex; flex-direction:column; align-items:center; padding-top:9px } #kit svg { display:block; width:26px; height:26px; margin:0 auto 4px; color:var(--c) } #kit b { display:block } #kit sub { font-size:11px; font-weight:500; color:var(--muted); margin-top:3px }
+#kit button:disabled :is(svg,b) { opacity:.45 } #kit button:disabled sub { visibility:hidden } #kit [data-need]::after { inset:auto 0 0!important } #stages button { padding-inline:2px; font-size:14px }
+#novelty { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; padding:8px 12px 8px 8px; border-left:3px solid var(--a) } #novelty[hidden] { display:none }
+#novelty.wide { grid-template-columns:1fr; gap:8px; padding:0 0 11px } #novelty.wide p { padding:0 12px } #novelty.wide img { aspect-ratio:900/541; object-fit:cover; object-position:50% 20% }
+#novelty :is(canvas,img) { display:block; width:100%; background:radial-gradient(#4a2a2a,transparent 72%) } #novelty p { font-size:13.5px; color:#dbe6ef } #novelty b { display:block; color:var(--a); font-size:15px; margin-bottom:2px }
+#artState { color:var(--a); font-size:14px }
+/* The chosen commander: painted portrait, name and values are live text. */
+.leader { position:relative; flex:none; min-height:clamp(168px,46vw,216px); padding:14px 44% 14px 14px; display:flex; flex-direction:column; justify-content:center; gap:5px; border:1px solid var(--line); border-left:3px solid var(--c); background:linear-gradient(90deg,#081522 42%,#081522b0 58%,#08152200 78%),var(--portrait) right 4%/62% auto no-repeat,#081522 }
+.leader h4 { margin:0; font-size:25px; line-height:1 } .nick { display:flex; align-items:center; gap:7px; color:var(--a); font-size:15px; line-height:1.15 } .nick svg { flex:none; width:24px; height:24px }
+.perks { white-space:pre-line; line-height:1.3 } .ability { font-size:14px; line-height:1.3; color:#ffb3cd }
+.dock.pair { display:flex } .dock.pair>button { width:auto; padding:8px 6px; white-space:nowrap; flex:.6 } .dock.pair>.go { flex:1.4 }
+
+/* Introduction: briefing, and the way back to it in the training hall */
+#course { gap:8px; scroll-padding:70px 0 92px } #course .caption { margin-top:2px } #courseHead { flex:none; --map:url(../art/maps/checkpoint.webp); padding:12px 14px } #courseHead h2 { font-size:24px }
+#courseLeaders b { font-size:13px } #courseLeader { display:flex; align-items:center; gap:9px; line-height:1.3 } #courseLeader svg { flex:none; width:26px; height:26px; color:var(--a) } #courseLeader b { color:var(--a) }
+.seats { display:grid; grid-template-columns:104px 1fr; gap:12px; align-items:center } .seats img { display:block; width:100%; height:auto; border:1px solid var(--line) }
+#courseCard { display:grid; grid-template-columns:72px 1fr auto; gap:6px 12px; align-items:center; padding:10px; border-top-color:var(--a) } #courseCard[hidden] { display:none } #courseCard img { display:block; width:100%; height:auto } #courseCard h2 { color:var(--text); font-size:17px; margin:1px 0 2px } #courseCard button { min-height:44px } #courseFirst { grid-column:1/-1 }
+#basics summary { cursor:pointer; min-height:30px; align-content:center; color:var(--c); font-weight:700 } #basicsList { display:grid; gap:12px; margin-top:8px }
+#basics figure { display:grid; grid-template-columns:118px 1fr; gap:12px; align-items:center; margin:0; font-size:14px; line-height:1.35 } #basics img { display:block; width:100%; height:auto } #basics figcaption b { display:block; color:var(--a) } #basics h3 { font-size:16px; margin-top:6px } #basics .face { grid-template-columns:72px 1fr } #basics svg { float:right; width:26px; height:26px; margin-left:6px }
+
+/* Zentrum */
+.panel { display:flex; flex-direction:column; gap:10px } .panel h2 { font-size:15px; color:var(--c) } .panel p { font-size:15px } .panel .fine { font-size:13.5px } .panel .pair button { padding:8px 4px }
+.switch { display:flex; align-items:center; justify-content:space-between; min-height:44px; font-size:16px } .switch input { width:26px; height:26px; margin:0; accent-color:var(--c) }
+.panel ol { margin:0 0 8px; padding-left:22px; font-size:15px } .panel li { padding:3px 0 } .panel li::marker { color:var(--a) }
+.button { display:grid; place-items:center }
+#offlineBar { height:7px; background:linear-gradient(90deg,var(--c) var(--share),#ffffff1c var(--share)) }
+textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:0; background:#050d17; color:inherit; font:16px/1.35 var(--code); resize:vertical }
+#loadFound { display:grid; gap:8px; padding:12px; border-left:3px solid var(--a); background:#07131f } #loadFound b { color:var(--a) }
+#feedbackText { font-family:var(--font) }
+#feedbackFacts,#imprint { white-space:pre-line }
+#feedbackFacts { padding-left:10px; border-left:2px solid var(--line) }
+.release { text-align:center; font-size:12px; color:var(--muted) }
+
+@media(max-height:700px) { .seats { grid-template-columns:1fr } .seats img { display:none } #taskIntel { display:none } #table { flex-basis:190px } .mission { padding:11px 12px; gap:5px } .mission h2 { font-size:23px } .mission p { font-size:13px } #nodes button { width:46px; height:46px } }
+@media(max-height:600px) { #map { gap:6px } #table { flex-basis:168px } #map .dock { padding-top:6px } }
+@media(max-width:350px) { #centerNews { display:block } #centerNews::before { content:none!important } #roster section { grid-template-columns:72px 1fr } .spec h2 { font-size:18px } #wallet { gap:8px } .brand { font-size:16px } .spot span { font-size:13px } .heads button,.units button,#kit button { font-size:12px } }

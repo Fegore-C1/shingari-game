@@ -1,0 +1,54 @@
+import { missions, unlockIndex, practiceMap } from '../data/missions.js';
+import { fitKit, supports } from '../data/supports.js';
+import { officers, presets } from '../data/units.js';
+import { createOnboarding } from './onboarding.js';
+import { loadProfile, writeProgress, purchase, record } from './progress.js';
+import { KEYS, readJson, writeText } from './storage.js';
+
+// What the player owns and has chosen. Screens read and change it here, so no
+// screen needs to know another one. Works without a browser.
+// "probe" is the test mode.
+export function createSession(storage, probe = null) {
+  const profile = loadProfile(storage), { data } = profile;
+  const shut = ({ unlockAfter }) => !probe && unlockAfter !== null && !data.stars[unlockAfter];
+  const locked = index => shut(officers[index]), withheld = index => shut(supports[index]);
+  const squad = { leader: 0, mode: 1, bonus: 0, kit: [] };
+  const saved = readJson(storage, KEYS.squad);
+  if (saved) {
+    if (presets[saved.mode]) squad.mode = saved.mode;
+    if ([0, 1].includes(saved.bonus)) squad.bonus = saved.bonus;
+    if (officers[saved.leader] && !locked(saved.leader)) squad.leader = saved.leader;
+    squad.kit = fitKit(saved.kit, withheld);
+  }
+  const session = {
+    data, squad, locked, withheld, probe,
+    onboarding: createOnboarding(storage, data),
+    level: 0,
+    // Result of the latest round for the feedback, not saved.
+    last: null,
+    get temporary() { return profile.temporary; },
+    get limit() { return probe ? missions.length - 1 : unlockIndex(data.stars); },
+    get mission() { return missions[session.level]; },
+    get record() { return record(data); },
+    get finished() { return !!data.stars.at(-1); },
+    // A round without a score. "closed" missions cannot be started at all.
+    get trial() { return practiceMap(session.level, session.limit); },
+    get closed() { return session.level > session.limit && !session.trial; },
+    toCurrent() { if (!probe) session.level = session.limit; },
+    // Places that became free with a victory are filled up.
+    get kit() { return squad.kit = fitKit(squad.kit, withheld); },
+    get ranks() { return probe ? probe.ranks(session.level, data.levels) : data.levels; },
+    keepSquad() { writeText(storage, KEYS.squad, JSON.stringify(squad)); },
+    save() {
+      if (profile.temporary) return;
+      try { writeProgress(storage, data); } catch { profile.temporary = true; }
+    },
+    buy(index) {
+      if (!purchase(data, index)) return false;
+      session.save();
+      return true;
+    }
+  };
+  session.level = unlockIndex(data.stars);
+  return session;
+}
