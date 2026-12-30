@@ -6,7 +6,6 @@ import { kept } from './assets.js';
 import { afloat } from './boats.js';
 import { SINKING } from './cruiser.js';
 import { course, lessons } from '../data/course.js';
-const count = new Intl.NumberFormat('de-DE');
 
 export function progress(s) {
   if (s.course) return s.course.step / lessons.length;
@@ -67,20 +66,19 @@ export function objective(s) {
   } = s.mission;
   switch (goal) {
     case 'rescue':
-      const total = s.mission.population ?? 12000;
-      return count.format(Math.floor(s.saved)) + ' / ' + count.format(total) + ' gerettet' + (!s.result && blockedWay(s) ? ' · Weg versperrt' : '');
+      return 'Evakuierungsweg ' + (s.result === 'win' ? 'gesichert' : s.result ? 'verloren' : blockedWay(s) ? 'versperrt' : 'frei') + ' · ' + Math.floor(100 * progress(s)) + ' %';
     case 'clear':
       return Math.min(target, s.kills) + ' / ' + target + ' Gegner besiegt';
     case 'relays':
       return s.relays + ' / ' + target / RELAY_KILLS + ' Relais · ' + Math.min(target, s.kills) + ' / ' + target;
     case 'passage':
-      return count.format(Math.floor(progress(s) * s.mission.population)) + ' / ' + count.format(s.mission.population) + ' durch' + (!s.result && blockedWay(s) ? ' · Weg versperrt' : '');
+      return Math.floor(100 * progress(s)) + ' % der Karawane durch' + (!s.result && blockedWay(s) ? ' · Weg versperrt' : '');
     case 'shore':
       return 'Kai halten · noch ' + Math.max(0, Math.ceil(target - s.t)) + ' s · ' + s.fleet.early + '/' + s.fleet.sent + ' versenkt';
     case 'works':
       return 'Links ' + s.assets.map(a => Math.ceil(100 * a.hp / a.full) + ' %').join(' · rechts ') + ' · noch ' + Math.ceil(target - s.travel) + ' s';
     case 'ferry':
-      return count.format(Math.floor(progress(s) * s.mission.population)) + ' / ' + count.format(s.mission.population) + ' an Bord · Fähre ' + Math.ceil(100 * kept(s)) + ' %';
+      return Math.floor(100 * progress(s)) + ' % an Bord · Fähre ' + Math.ceil(100 * kept(s)) + ' %';
     case 'sweep':
       return (pending(s) ? 'Noch ' + pending(s) + ' Boote' : 'Kai räumen') + ' · Signalanlage ' + Math.ceil(100 * kept(s)) + ' %';
     case 'hold':
@@ -105,9 +103,8 @@ export function updateObjective(s, dt, tell) {
     s.relays++;
     tell('EMP · Relais aktiv · ' + s.relays + ' / ' + target / RELAY_KILLS);
   }
-  if (goal === 'rescue' && !blockedWay(s)) s.saved = Math.min(s.mission.population ?? 12000, s.saved + (s.mission.population ?? 12000) / target * dt);
   // Evacuation on foot stops while the way is blocked. An ambush stops the clock
   // of both orders until it is cleared, see finale.js.
-  if (goal === 'passage' && blockedWay(s) || goal === 'ferry' && rampBlocked(s)) s.blocked += dt;
+  if ((goal === 'passage' || goal === 'rescue') && blockedWay(s) || goal === 'ferry' && rampBlocked(s)) s.blocked += dt;
   else if (['passage', 'hold', 'works', 'ferry'].includes(goal) && !s.finale.halted) s.travel = Math.min(target, s.travel + dt);
 }

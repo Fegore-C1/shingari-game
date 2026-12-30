@@ -3,14 +3,14 @@ import { initAssets, overrun } from './assets.js';
 import { boatAt, focusBoat, initFleet, updateFleet } from './boats.js';
 import { course as introduction } from '../data/course.js';
 import { missions } from '../data/missions.js';
-import { DELIVERY_COOLDOWN, SUPPORT_TIME, STEP, timeLimit } from '../data/rules.js';
-import { catalog, officers, health, damage, presets, cargo, seats } from '../data/units.js';
+import { DELIVERY_COOLDOWN, FLIGHT, LANDING, SUPPORT_TIME, STEP, timeLimit } from '../data/rules.js';
+import { catalog, officers, growth, health, damage, presets, cargo, loadOf, recruitSpeed, seats } from '../data/units.js';
 import { OVERDRIVE } from '../data/supports.js';
 import { clamp } from '../core/math.js';
 import { recruitMotion, follow } from './formation.js';
 import { createEnemies } from './enemies.js';
 import { createCombat } from './combat.js';
-import { complete, updateObjective } from './objectives.js';
+import { complete, progress, updateObjective } from './objectives.js';
 import { createForce } from './force.js';
 import { initFinale, updateFinale, settled } from './finale.js';
 import { SUPPORT_FIRE, initKit, updateTasks, updateShells, fireMortar } from './support.js';
@@ -44,7 +44,7 @@ export function createBattle({
   bonus = 0,
   kit = [3, 0],
   leader = 0,
-  ranks = [0, 0, 0, 0, 0, 0],
+  ranks = catalog.map(() => 0),
   seed = 217 + level * 123 + Math.floor(Math.random() * 2000),
   course = false
 } = {}) {
@@ -89,10 +89,13 @@ export function createBattle({
     elite: false,
     relays: 0,
     cleared: 0,
-    saved: 0,
     // Damage taken by source. For the report only, no rule reads it.
     harm: { sniper: 0, mg: 0, rifle: 0, melee: 0, boss: 0, strike: 0, tank: 0, boat: 0 },
-    // Seconds that count towards the order, and those the passage was blocked.
+    // Seconds that count towards the order, and those the way was blocked.
+    // How fast deliveries arrive and land.
+    speed: recruitSpeed(leader, ranks),
+    // Soldiers in each kind of delivery.
+    loads: cargo.map((_, kind) => loadOf(kind, bonus)),
     travel: 0,
     blocked: 0,
     arrived: 0,
@@ -117,9 +120,9 @@ export function createBattle({
   const enemies = createEnemies(s, { ...combat, tell, random });
   const force = createForce(s, { spawn: enemies.spawn, random });
   const cooldowns = [.53, .61, 1.34], limit = timeLimit(mission);
-  const fireRate = 1 + catalog[4].percent / 100 * ranks[4] + officer.rate / 100;
-  const powerScale = (bonus ? 1 : 1.2) * (1 + officer.damage / 100);
-  const recruitSpeed = (bonus ? 1.3 : 1) * (1 + officer.recruitment / 100 + (leader ? 0 : catalog[5].percent / 100 * ranks[5]));
+  const own = growth(leader, ranks), toughness = 1 + officer.hp / 100 + own.hp;
+  const fireRate = 1 + catalog[4].percent / 100 * ranks[4] + officer.rate / 100 + own.rate;
+  const powerScale = (bonus ? 1 : 1.2) * (1 + officer.damage / 100 + own.damage);
   function random() {
     s.seed = s.seed * 16807 % 2147483647;
     return s.seed / 2147483647;
@@ -132,7 +135,7 @@ export function createBattle({
   function recruit(kind, pad) {
     let sani = kind === 3,
       k = sani ? 0 : kind,
-      hp = Math.round(health(k, ranks[k], ranks[3]) * (1 + officer.hp / 100));
+      hp = Math.round(health(k, ranks[k], ranks[3]) * toughness);
     s.army.push({
       ...recruitMotion(serial++, k),
       k,
@@ -154,7 +157,7 @@ export function createBattle({
   function rescue() {
     if (s.medics) return;
     s.kit[3]--;
-    callMedics(s, health(0, ranks[0], ranks[3]) * (1 + officer.hp / 100));
+    callMedics(s, health(0, ranks[0], ranks[3]) * toughness);
     tell('Sanitätstrupp rückt an');
   }
   function action(i) {
@@ -183,18 +186,16 @@ export function createBattle({
   }
   function selectCargo(index) {
     if (!canDispatch() || !s.choosingCargo || !Number.isInteger(index) || !cargo[index]) return;
-    const speed = recruitSpeed;
     // The flight has a fixed destination. Recruits join the moving formation.
     s.choosingCargo = false;
     s.kind = index;
     s.calls--;
     s.pad = clamp(s.x, 60, 390);
-    s.eta = s.t + 2 / speed;
+    s.eta = s.t + FLIGHT / s.speed;
     s.age = s.t - s.eta;
-    s.speed = speed;
-    s.remaining = cargo[s.kind].count;
+    s.remaining = s.loads[index];
     s.drop = 0;
-    tell(cargo[s.kind].label + ' im Anflug', 1.5);
+    tell(s.loads[index] + ' ' + cargo[index].name + ' im Anflug', 1.5);
   }
   function moveAndDeliver(dt, axis) {
     const t = s.t;
@@ -207,8 +208,8 @@ export function createBattle({
       recruit(cargo[s.kind].kind);
       s.remaining--;
       s.next++;
-      s.drop += .72 / s.speed;
-      if (!s.remaining) tell(cargo[s.kind].label + ' eingetroffen', 1.3);
+      s.drop += LANDING / s.speed;
+      if (!s.remaining) tell(s.loads[s.kind] + ' ' + cargo[s.kind].name + ' eingetroffen', 1.3);
     }
     s.airX = clamp(s.x, 66, 384);
     // Fly higher when sharing the lane with artillery support.
@@ -311,6 +312,7 @@ export function createBattle({
     else if (complete(s) && settled(s)) s.result = 'win';
     else if (s.t >= limit) s.result = 'timeout';
     s.t = Math.min(limit, s.t);
+    if (s.result) s.share = progress(s);
     return s.result;
   }
   // What the lessons of the introduction need from the parts above.

@@ -11,6 +11,7 @@ import { describe, skills } from '../data/skills.js';
 import { overrun } from '../sim/assets.js';
 import { MEDICS } from '../sim/medics.js';
 import { objective, progress } from '../sim/objectives.js';
+import { assists, weapons } from '../data/flak.js';
 const GUN = 0, HELI = 2, MEDIC = 3;
 // Only what this round has: its enemies, the supports on board, the commander.
 function help(s) {
@@ -45,7 +46,7 @@ const titles = {
   lose: 'Überrannt',
   timeout: 'Zeit abgelaufen'
 };
-export const outcome = s => overrun(s) ? s.mission.ward.lost : titles[s.result];
+export const outcome = s => s.flak && s.result === 'lose' ? 'Basis gefallen' : overrun(s) ? s.mission.ward.lost : titles[s.result];
 // Source of damage and one thing to try next time.
 const causes = {
   melee: ['Nahkampf', 'Gegner kamen bis an die Truppe. Stell dich vor sie, damit alle feuern, und nutze Geschütz oder Overdrive, bevor sie nah sind.'],
@@ -65,17 +66,19 @@ export function diagnose(s) {
     .map(([key, n]) => ({ key, name: causes[key][0], advice: causes[key][1], share: Math.round(100 * n / total) }));
 }
 
-function unlockMessage(level) {
+function unlockMessage(level, opens) {
   if (level === missions.length - 1) return 'Alle Missionen abgeschlossen!';
+  if (!opens) return 'Mission abgeschlossen';
   const officer = officers.find(item => item.unlockAfter === level);
   const support = supports.find(item => item.unlockAfter === level);
   const fresh = [officer, support].filter(Boolean).map(item => item.name).join(' und ');
   return (fresh ? fresh + ' freigeschaltet · ' : '') + missions[level + 1].title + ' verfügbar';
 }
 
-// Goals count only with a victory. A star from an earlier round stays lit.
+// Goals count only with a victory. A star from an earlier round stays lit. During a
+// pause the list shows the values as they are.
 function goals(s, { fresh = 0, reached = 0 } = {}) {
-  const won = s.result === 'win', list = rate(s, won ? Math.ceil(s.t) + ' s' : Math.floor(100 * progress(s)) + ' %');
+  const won = s.result === 'win', list = rate(s, won ? Math.ceil(s.t) + ' s' : Math.floor(100 * (s.flak ? s.share : progress(s))) + ' %');
   return '<ul class="goals">' + list.map(({ text, met, value }, i) => {
     const bit = 1 << i, state = met && won ? 'met' : reached & bit ? 'kept' : '';
     return `<li class="${state}">${text}${fresh & bit ? '<em>neu</em>' : ''}<span>${value}</span></li>`;
@@ -88,9 +91,23 @@ const advice = [
 ];
 const counsel = s => `<p>${s.fleet ? 'Jedes Boot, das du vor der Landung versenkst, erspart dir alle an Bord. Tippe es an, dann feuert die Truppe zuerst darauf.' : advice[answer(s.mission)]}</p>`;
 
+// The air defence has instruments and advice of its own.
+const flakGoal = s => `Basis ${Math.ceil(100 * s.base.hp / s.base.full)} % · ${s.kills} ${s.kills === 1 ? 'Abschuss' : 'Abschüsse'}`;
+const flakHelp = () => `<details><summary>Steuerung &amp; Waffen</summary>${[
+  ['Zielen', 'Steuerkreuz links. Je weiter du drückst, desto schneller dreht das Geschütz.'],
+  ['MG', 'Gedrückt halten. Es wird heiß und kühlt dann von selbst ab. Kurze Pausen halten es länger bereit.'],
+  ['Rakete', `${weapons.rocket.count} Stück für die ganze Mission. Fliegt geradeaus und trifft alles rund um das Fadenkreuz.`],
+  ['Lenkrakete', `${weapons.guided.count} Stück für die ganze Mission. Findet das Ziel selbst, sobald es erfasst ist.`],
+  ['Warnung', 'Ecken schließen sich um einen Gegner, bevor er angreift. Triff ihn vorher. Beim Angriffsflugzeug brechen genug Treffer die Salve ab.'],
+  ['Zielhilfe', assists.map(({ name, note }) => name + ': ' + note).join(' ') + ' Zu wählen in der Formation.'],
+  ['Tastatur', 'Pfeile zielen, Leertaste MG, 2 Rakete, 3 Lenkrakete, Esc Pause.']
+].map(([name, words]) => `<p><b>${name}</b> ${words}</p>`).join('')}</details>`;
+const flakLesson = s => `<div class="cause"><b>Die Basis ist gefallen</b><p>${s.escaped > 3 ? 'Viele Gegner kamen zweimal zum Angriff. Nimm zuerst, was eine Warnung zeigt.' : s.ammo.rocket + s.ammo.guided > 5 ? 'Du hattest noch viele Raketen. Setz sie gegen die schweren Drohnen und das Angriffsflugzeug ein.' : 'Lass das MG kurz ruhen, bevor es überhitzt, und halte Raketen für das Angriffsflugzeug zurück.'}</p></div>`;
+
 // A defeat names the main reason. Running out of time has a reason of its own.
 function lesson(s) {
   if (s.result === 'win') return '';
+  if (s.flak) return flakLesson(s);
   const list = diagnose(s), top = list[0];
   if (s.result === 'timeout') {
     const rest = Math.max(0, Math.ceil(100 - 100 * progress(s)));
@@ -114,7 +131,7 @@ export function nextSteps(s, report) {
   const map = { label: 'Missionen', step: 'map' };
   if (!report) return [{ label: 'Weiter', step: 'resume' }, map];
   if (s.result !== 'win') return [{ label: 'Erneut spielen', step: 'again' }, { label: 'Formation', step: 'squad' }];
-  if (report.first && s.level + 1 < missions.length) return [{ label: 'Nächste Mission', step: 'next' }, map];
+  if (report.opens) return [{ label: 'Nächste Mission', step: 'next' }, map];
   return [map];
 }
 const buttons = ([main, side], ended) => `<button class="go" data-step="${main.step}">${main.label}</button>
@@ -124,14 +141,14 @@ const buttons = ([main, side], ended) => `<button class="go" data-step="${main.s
 export function reportPanel(s, report, temporary = false) {
   const number = twoDigits(s.level + 1), steps = buttons(nextSteps(s, report), !!report);
   if (!report) return `<small>${number} / ${s.mission.title}</small><h2>Pause</h2>
-  <p>${s.mission.brief}</p>${help(s)}${steps}`;
-  const head = `<h2>${outcome(s)}</h2><p><strong>${objective(s)}</strong></p>`;
+  <p>${s.mission.brief}</p>${goals(s)}${s.flak ? flakHelp() : help(s)}${steps}`;
+  const head = `<h2>${outcome(s)}</h2><p><strong>${s.flak ? flakGoal(s) : objective(s)}</strong></p>`;
   if (s.practice) return `<small>Probeeinsatz · ${s.mission.title}</small>${head}${lesson(s)}${goals(s)}
   <p>Ohne Wertung. Dein Kampagnenstand bleibt erhalten.</p>${steps}`;
   const { score, best, reward, points, first } = report;
   return `<small>${number} / Einsatzbericht</small>${head}${closing(s)}
   ${s.result === 'win' ? `<div class="word"><p><b>${SPEAKER}</b> ${calls[s.level].after}</p></div>` : ''}
-  ${first ? '<p><strong>' + unlockMessage(s.level) + '</strong></p>' : ''}${lesson(s)}${goals(s, report)}
+  ${first ? '<p><strong>' + unlockMessage(s.level, report.opens) + '</strong></p>' : ''}${lesson(s)}${goals(s, report)}
   <div class="facts"><div><b>${score.toLocaleString('de-DE')}</b>${score >= best ? 'Bestwert' : 'Rekord ' + best.toLocaleString('de-DE')}</div>
   <div><b>+${reward}</b>Credits</div><div><b>+${points}</b>Tech-Punkte</div></div>
   ${temporary ? '<p>Nur in dieser Sitzung gespeichert</p>' : ''}${steps}`;

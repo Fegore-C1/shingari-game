@@ -1,4 +1,4 @@
-import { usual } from '../data/units.js';
+import { catalog, STEPS, usual } from '../data/units.js';
 import { KEYS, writeText } from './storage.js';
 
 // Test mode of a private page (<html data-probe>): all missions, commanders and
@@ -14,7 +14,7 @@ export function createProbe(storage) {
       probe.stage = stage;
       writeText(storage, KEYS.probe, stage);
     },
-    ranks: (level, own) => ({ none: Array(6).fill(0), usual: usual[level], full: Array(6).fill(4), own })[probe.stage]
+    ranks: (level, own) => ({ none: catalog.map(() => 0), usual: usual[level], full: catalog.map(() => STEPS), own })[probe.stage]
   };
   return probe;
 }

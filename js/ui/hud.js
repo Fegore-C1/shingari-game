@@ -1,8 +1,8 @@
-import { $, text } from '../core/dom.js';
+import { $, seconds, text } from '../core/dom.js';
 import { face } from '../data/pictures.js';
 import { cargo, officers } from '../data/units.js';
 import { MORTAR, OVERDRIVE, supports } from '../data/supports.js';
-import { timeLimit, DELIVERY_COOLDOWN, SUPPORT_TIME } from '../data/rules.js';
+import { deliveryTime, timeLimit, DELIVERY_COOLDOWN, SUPPORT_TIME } from '../data/rules.js';
 import { lessons } from '../data/course.js';
 import { may } from '../sim/course.js';
 import { checkpoint } from '../sim/assault.js';
@@ -13,7 +13,6 @@ import { MEDICS } from '../sim/medics.js';
 import { icon, skillIcons, supportIcons } from './icons.js';
 
 const radio = 'M12 21V10m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4M7.5 12.5a6.4 6.4 0 0 1 0-9m9 0a6.4 6.4 0 0 1 0 9M4.7 15.3a10.4 10.4 0 0 1 0-14.6m14.6 0a10.4 10.4 0 0 1 0 14.6M8 21h8';
-const cargoInfo = ['viel Feuer', 'robust', 'heilt'];
 const cues = {
   halted: 'M12 20V5m-7 7 7-7 7 7',
   moving: 'M8 5v14M16 5v14',
@@ -44,7 +43,7 @@ function support(s, i) {
 function supply(s) {
   if (!may(s, 'supply')) return locked;
   if (s.age < 0) return ['active', 'im Anflug', 1];
-  if (s.remaining) return ['active', 'noch ' + s.remaining, s.remaining / cargo[s.kind].count];
+  if (s.remaining) return ['active', 'noch ' + s.remaining, s.remaining / s.loads[s.kind]];
   if (!s.calls) return ['empty', 'verbraucht', 0];
   if (s.age < DELIVERY_COOLDOWN) return ['cooling', 'in ' + Math.ceil(DELIVERY_COOLDOWN - s.age) + ' s', s.age / DELIVERY_COOLDOWN];
   return ['ready', 'Bereit ×' + s.calls, 0];
@@ -79,10 +78,9 @@ export function createHud(send) {
   chief.id = 'chief';
   const call = button('Nachschub', radio, () => send('toggleCall'), 'N');
   call.id = 'supply';
-  const choices = cargo.map(({ label }, i) => {
-    const b = button(label, supportIcons[3], () => send('choice', i), i + 1);
+  const choices = cargo.map(({ name }, i) => {
+    const b = button(name, supportIcons[3], () => send('choice', i), i + 1);
     b.className = 'choice';
-    b.children[2].textContent = cargoInfo[i];
     b.querySelector('path').setAttribute('d', [cues.halted, 'm4 5 8-2 8 2v8q-1 5-8 9-7-4-8-9z', supportIcons[3]][i]);
     return b;
   });
@@ -126,7 +124,12 @@ export function createHud(send) {
     size.classList.toggle('weak', health < 40);
 
     bar.classList.toggle('choosing', s.choosingCargo);
-    choices.forEach(b => { if (b.hidden === s.choosingCargo) b.hidden = !s.choosingCargo; });
+    choices.forEach((b, i) => {
+      if (b.hidden === s.choosingCargo) b.hidden = !s.choosingCargo;
+      // How many come, and when the last one of them has landed.
+      text(b.children[1], s.loads[i] + ' ' + cargo[i].name);
+      text(b.children[2], 'da in ' + seconds(deliveryTime(s.loads[i], s.speed)));
+    });
     buttons.forEach((b, i) => {
       const away = s.choosingCargo || !aboard.includes(i);
       if (b.hidden !== away) b.hidden = away;
@@ -167,7 +170,7 @@ export function createHud(send) {
       pct = fraction;
       evac.style.setProperty('--pct', fraction / 10 + '%');
     }
-    const order = s.choosingCargo && !s.course ? { tone: 'info', text: 'Verstärkung wählen · die Truppe feuert weiter' } : directive(s);
+    const order = s.choosingCargo && !s.course ? { tone: 'info', text: 'Ranger: viel Feuer · Titanen: robust · Sani: heilt' } : directive(s);
     text(note, order.text);
     if (note.dataset.tone !== order.tone) note.dataset.tone = order.tone;
   };

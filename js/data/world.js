@@ -16,10 +16,10 @@ export const regions = [{
   missions: { 7: [.43, .32], 8: [.22, .425], 9: [.62, .21] }
 }, {
   id: 'airbase', name: 'Luftstützpunkt', at: [.81, .68], map: 'art/world/airbase.webp',
-  missions: { 10: [.32, .6] }
+  missions: { 10: [.32, .6], 11: [.53, .42] }
 }, {
   id: 'harbour', name: 'Industriehafen', at: [.27, .75], map: 'art/world/harbour.webp',
-  missions: { 11: [.74, .338], 12: [.14, .65], 13: [.405, .405], 14: [.6, .53], 15: [.893, .553], 16: [.52, .68] }
+  missions: { 12: [.74, .338], 13: [.14, .65], 14: [.405, .405], 15: [.6, .53], 16: [.893, .553], 17: [.52, .68] }
 }, {
   // People live here. It has no missions and is meant to stay that way for now.
   id: 'homes', name: 'Wohnbezirk', at: [.51, .35], map: 'art/world/homes.webp', missions: {},

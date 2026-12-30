@@ -3,6 +3,8 @@ import { course } from '../data/course.js';
 import { goalText } from '../data/goals.js';
 import { missions, kinds, practiceMap } from '../data/missions.js';
 import { overview, regions, levelsOf, regionOf } from '../data/world.js';
+import { places } from '../data/scenery.js';
+import { drawRelief } from './hologram.js';
 import { icon } from './icons.js';
 import { put, show } from './map.js';
 
@@ -12,10 +14,10 @@ const LOCK = 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
 // One region with its missions. The introduction lies there as "00", beside the
 // campaign: choosing it does not change the mission that is up.
 export function createRegion({ session, options, radio, deploy, go }) {
-  let region = regions[0], intro = false;
+  let region = regions[0], intro = false, visit = false;
   // The mission chosen last in each region is still chosen when you come back.
   const last = {};
-  $('mapStart').onclick = () => intro ? go('course') : deploy();
+  $('mapStart').onclick = () => visit ? go('vista', { id: region.id }) : intro ? go('course') : deploy();
   $('mapRadio').onclick = () => {
     radio.open($('region'), session.level);
     $('region').scrollTop = 0;
@@ -106,11 +108,15 @@ export function createRegion({ session, options, radio, deploy, go }) {
     text($('place'), region.name);
     show($('regionPicture'), region.map);
     $('regionPicture').alt = 'Karte: ' + region.name;
+    drawRelief($('regionRelief'), $('regionPicture'));
+    visit = !own.length;
+    // The painting of the place is needed next.
+    new Image().src = places[region.id].picture;
     if (coming) arrive();
     if (own.length) return select(own.includes(level) ? level : last[region.id] ?? own.find(i => i <= limit && !data.goals[i]) ?? own[0]);
     intro = false;
     pins();
-    card({ map: region.map, place: region.quiet.kind, name: region.name, note: region.quiet.text });
+    card({ map: places[region.id].picture, place: region.quiet.kind, name: region.name, note: region.quiet.text, start: 'Ansehen' });
   }
   return { section: 'region', title: '', enter, leave: () => radio.close() };
 }

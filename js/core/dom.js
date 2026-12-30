@@ -18,4 +18,11 @@ export function choice(buttons, pick) {
   return mark;
 }
 
+// A canvas gets new memory with every change of its size, even to the same one.
+export function sized(canvas, width, height) {
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+export const percent = n => n.toLocaleString('de-DE') + ' %';
+export const seconds = n => n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0s';
 export const twoDigits = n => String(n).padStart(2, '0');

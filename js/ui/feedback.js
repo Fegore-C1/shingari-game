@@ -1,5 +1,6 @@
 import { $, choice, text, twoDigits } from '../core/dom.js';
 import { course, lessons } from '../data/course.js';
+import { assists } from '../data/flak.js';
 import { missions } from '../data/missions.js';
 import { IMPRINT, REPOSITORY, SITE } from '../data/site.js';
 import { supports } from '../data/supports.js';
@@ -27,6 +28,7 @@ export function deviceName(agent, touches = 0) {
 export function lastRound(last) {
   if (!last) return 'noch keine';
   if (last.lesson !== undefined) return '00 ' + course.title + ', ' + (last.lesson < lessons.length ? 'ausgestiegen bei ' + lessons[last.lesson].title : 'abgeschlossen');
+  if (last.flak) return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.result === 'win' ? 'geschafft' : 'Basis gefallen') + ' nach ' + Math.ceil(last.t) + ' s', last.kills + ' Abschüsse', last.flak.escaped + ' entkommen', 'Basis ' + last.flak.base + ' %', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), 'Zielhilfe ' + assists[last.flak.assist].name].join(', ');
   return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.gate || results[last.result]) + ' nach ' + Math.ceil(last.t) + ' s',
     last.kills + ' Abschüsse', last.loss + ' Verluste', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), officers[last.leader].name, squads[last.mode], ...(last.kit ? [last.kit.map(i => supports[i].name).join(' + ')] : [])].join(', ');
 }

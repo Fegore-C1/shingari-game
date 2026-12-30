@@ -14,4 +14,10 @@ export const skillIcons = [
   'M9.5 10h5v4h-5zM9.5 10 6 7m8.5 3L18 7m-8.5 7L6 17m8.5-3L18 17M3 7h6M15 7h6M3 17h6M15 17h6',
   'M3 19h18M12 3v10m-4-4 4 4 4-4M5 4l2.5 4M19 4l-2.5 4M6 15.5h12'
 ];
+// Air defence: machine gun, rocket, guided rocket.
+export const flakIcons = {
+  gun: 'M7 21v-8l-1-2V5l1.5-2L9 5v6l-1 2v8M15 21v-8l-1-2V5l1.5-2L17 5v6l-1 2v8M5 21h12',
+  rocket: 'M5 19l3-1 9-9c2-2 3-4 3-6-2 0-4 1-6 3l-9 9zM8 12l-4 1-1 3M12 16l-1 4-3 1M14 8l2 2',
+  guided: 'M12 2v4m0 12v4M2 12h4m12 0h4M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 8.5l2.5 6.5L12 13.5 9.5 15z'
+};
 export const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>';

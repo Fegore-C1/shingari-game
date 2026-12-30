@@ -1,10 +1,11 @@
-import { $, text, make, choice, twoDigits } from '../core/dom.js';
+import { $, text, make, choice, percent, seconds, twoDigits } from '../core/dom.js';
 import { intel, strengths, novelties } from '../data/forces.js';
 import { pictures, portrait } from '../data/pictures.js';
 import { describe, skills } from '../data/skills.js';
 import { choices, supports, tasks, KIT_SIZE } from '../data/supports.js';
 import { goalText } from '../data/goals.js';
-import { officers, catalog } from '../data/units.js';
+import { STEPS, officers, catalog, loadOf, recruitSpeed } from '../data/units.js';
+import { deliveryTime } from '../data/rules.js';
 import { stages } from '../save/probe.js';
 import { watchArt, loadArt } from '../view/art.js';
 import { icon, skillIcons, supportIcons } from './icons.js';
@@ -17,7 +18,10 @@ export function createSquad({ session, go, deploy }) {
   let stop = () => {}, back = 'hub';
 
   const cards = troopCards($('units'), i => { squad.mode = i; });
-  const markBonus = choice([...$('bonus').children], i => { squad.bonus = i; });
+  const markBonus = choice([...$('bonus').children], i => {
+    squad.bonus = i;
+    supplies();
+  });
   const heads = leaderHeads($('leaders'), command);
 
   // Two places. A third choice replaces the one that was chosen first.
@@ -43,11 +47,17 @@ export function createSquad({ session, go, deploy }) {
     text($('kitNote'), 'Je ein Einsatz. Zwischenziel für einen weiteren: ' + m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ') + '.');
   }
 
+  // What the start bonus means for the reinforcements, in numbers one can compare.
+  function supplies() {
+    const [rangers, titans] = [0, 1].map(kind => loadOf(kind, squad.bonus)), time = seconds(deliveryTime(rangers, recruitSpeed(squad.leader, session.ranks)));
+    text($('bonusNote'), (squad.bonus ? `Jeder Flug bringt ${rangers} statt ${loadOf(0, 0)} Ranger oder ${titans} statt ${loadOf(1, 0)} Titanen, ein Sani bleibt einer. ` : `Alle Truppen richten 20 % mehr Schaden an. Ein Flug bringt ${rangers} Ranger oder ${titans} Titanen. `) + `${rangers} Ranger sind nach ${time} vollzählig.`);
+  }
+
   function command(chosen) {
     squad.leader = chosen;
     const officer = officers[chosen];
     heads.forEach((b, i) => {
-      const locked = session.locked(i), lines = bonuses(officers[i]).join(' · ');
+      const locked = session.locked(i), lines = bonuses(i, session.ranks).join(' · ');
       const need = locked ? twoDigits(officers[i].unlockAfter + 1) : '';
       b.disabled = locked;
       b.dataset.need = need;
@@ -57,13 +67,12 @@ export function createSquad({ session, go, deploy }) {
     $('leader').style.setProperty('--portrait', 'url(' + new URL(portrait(chosen), document.baseURI) + ')');
     text($('leaderName'), officer.name);
     $('epithet').innerHTML = icon(skillIcons[chosen]) + '<span>' + skills[chosen].name + '</span>';
-    text($('perks'), bonuses(officer).join('\n'));
+    text($('perks'), bonuses(chosen, session.ranks).join('\n'));
     text($('ability'), describe(chosen) + '. Einmal je Einsatz.');
-    // The third development only helps the first commander.
-    const upgrades = [[3, 'LP'], [4, 'Feuerrate'], [5, 'Rekrutierung']]
-      .filter(([slot]) => session.ranks[slot] && !(slot === 5 && chosen))
-      .map(([slot, name]) => '+' + catalog[slot].percent * session.ranks[slot] + ' % ' + name);
-    text($('effects'), upgrades.join(' · '));
+    const upgrades = [[3, 'LP'], [4, 'Feuerrate']].filter(([slot]) => session.ranks[slot])
+      .map(([slot, name]) => '+' + percent(catalog[slot].percent * session.ranks[slot]) + ' ' + name);
+    text($('effects'), upgrades.length ? 'Entwicklung: ' + upgrades.join(' · ') : '');
+    supplies();
   }
   function mission() {
     const m = session.mission;
@@ -96,7 +105,7 @@ export function createSquad({ session, go, deploy }) {
     text(line.children[1], words);
   }
   function troopNotes() {
-    const level = i => ' L' + (1 + session.ranks[i]);
+    const level = i => ` ${session.ranks[i]}/${STEPS}`;
     const levels = ['Ranger' + level(0), 'Titan' + level(1) + ' · Ranger' + level(0), 'Colossus' + level(2)];
     cards.note(levels.map((words, i) => 'gegen ' + strengths[i] + '<br>' + words));
   }

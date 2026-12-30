@@ -1,6 +1,7 @@
 import { $, text, make, twoDigits } from '../core/dom.js';
 import { missions } from '../data/missions.js';
 import { overview, regions, levelsOf, regionOf } from '../data/world.js';
+import { drawRelief } from './hologram.js';
 
 // A picture that failed without a connection gets another try with the next visit.
 export function show(picture, file) {
@@ -28,6 +29,7 @@ export function createMap({ session, go }) {
   function enter() {
     const { next, finished, data } = session, ahead = regionOf(next);
     show($('worldPicture'), overview);
+    drawRelief($('worldRelief'), $('worldPicture'));
     for (const { region, state, node } of areas) {
       const own = levelsOf(region), won = own.filter(i => data.goals[i]).length, here = region === ahead && !finished;
       const words = region.quiet ? region.quiet.kind : `${won}/${own.length} gesichert`;

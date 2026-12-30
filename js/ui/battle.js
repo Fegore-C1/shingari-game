@@ -5,6 +5,7 @@ import { missions } from '../data/missions.js';
 import { pictures, portrait } from '../data/pictures.js';
 import { MORTAR } from '../data/supports.js';
 import { skills } from '../data/skills.js';
+import { goalText } from '../data/goals.js';
 import { officers } from '../data/units.js';
 import { settle } from '../save/progress.js';
 import { overrun } from '../sim/assets.js';
@@ -49,7 +50,7 @@ export function createBattleScreen({ session, go }) {
     // A boss is introduced with its picture, that takes a moment longer.
     const scene = pictures[m.look], stay = scene ? 4300 : 2700;
     panel.style.setProperty('--stay', (stay - 1100) / 1000 + 's');
-    panel.innerHTML = `<div class="order">${scene ? `<img src="${scene}" alt="">` : ''}<small>${m.sector} / Auftrag</small><h2>${m.title}</h2><p>${m.order.replace(m.bossName, '<span class="whole">$&</span>')}</p><i class="timer"></i></div>
+    panel.innerHTML = `<div class="order">${scene ? `<img src="${scene}" alt="">` : ''}<small>${m.sector} / Auftrag</small><h2>${m.title}</h2><p>${m.order.replace(m.bossName, '<span class="whole">$&</span>')}</p><p class="aims">${m.stars.map(goal => '★ ' + goalText(goal)).join('<br>')}</p><i class="timer"></i></div>
       <div class="ready"><p>${m.assault ? '<b>Vor</b> rechts unten: vorrücken. Seitlich ziehen: lenken.' : 'Ziehen: ausweichen. Gefeuert wird automatisch.'}<br>${officers[look.s.skill.leader].name} unten antippen: <b>${skills[look.s.skill.leader].name}</b>, einmal je Einsatz.</p><button class="go">Los</button></div>`;
     overlay.onclick = start;
     // The transport enters at 1.1 s of its flight and lands after 1.6 more.
@@ -184,6 +185,8 @@ export function createBattleScreen({ session, go }) {
       if (closed) return;
       closed = true;
       banner.onclick = stage.onclick = null;
+      // A slow phone may stop in the middle of the last tremor.
+      stage.style.translate = '';
       done();
     };
     banner.onclick = stage.onclick = close;

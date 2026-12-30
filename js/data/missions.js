@@ -1,6 +1,7 @@
 // Everything that belongs to one mission sits here, in one entry.
 // The order is the campaign, region by region as in data/world.js, and the place in
-// the saved game: append only, a new order needs a new key in save/storage.js.
+// the saved game: append only. One that comes in between has to move what was won
+// behind it, see "upgraded" in save/progress.js.
 //
 // Coordinates refer to the 450 x 800 playing field. Cover: [left, right, y].
 // Posts: [x, y, elevation]. light: mood of the painted map, figures take it on.
@@ -20,12 +21,13 @@
 // boats: landing craft instead of attackers on foot, see sim/boats.js. edge: where
 //   the water ends, berths: places at the quay, waves: [second, boats].
 // assets: things on the quay that must be kept, see sim/assets.js.
+// flak: the mission is played at the gun of the air defence, on a screen of its own.
 // atmosphere: weather layer. wash: what rotors stir up, dust unless given.
 
 export const missions = [{
   title: 'Eiserne Schleuse', sector: 'Nordschleuse',
-  brief: 'Halte die Schleuse 90 Sekunden lang, bis 12.000 Menschen in Sicherheit sind. Ziehe deine Truppe seitwärts. Sie schießt automatisch.',
-  order: 'Halte 90 Sekunden. 12.000 Menschen müssen durch die Schleuse.',
+  brief: 'Hinter dir verlassen Menschen über die Schleuse die Stadt. Halte den Weg 90 Sekunden lang. Er ist versperrt, solange Gegner direkt vor deiner Truppe stehen. Ziehe die Truppe seitwärts, sie schießt automatisch.',
+  order: 'Halte den Weg über die Schleuse 90 Sekunden lang frei.',
   goal: 'rescue', target: 90,
   map: 'art/maps/map0.webp', route: 'dam', wash: 'mist', steel: 0x627080,
   light: { key: '#ffdba0', lift: .30, cast: [-.52, .17, .36], wet: 0 },
@@ -33,7 +35,7 @@ export const missions = [{
   cover: [[0, 186, 387], [393, 450, 339], [198, 294, 391], [308, 354, 317]],
   posts: [[84, 232, 82], [385, 345, 49], [72, 365, 61]],
   force: { mix: { light: 6, runner: 2, scout: 1 }, size: 1.7 },
-  stars: [['saved', 11000], ['loss', 3]], earn: [['elite', 1]],
+  stars: [['flow', 8], ['loss', 3]], earn: [['elite', 1]],
   finale: { kind: 'storm', lead: 14, hp: 300, text: 'Zum Schluss greift ein Sturmführer mit allen Reserven an.' }
 }, {
   title: 'Weißer Pass', sector: 'Frostpass',
@@ -52,9 +54,9 @@ export const missions = [{
   finale: { kind: 'ambush', tank: true, share: .65, hold: 14, hp: 240, stop: 'die Träger warten', go: 'die Träger gehen weiter', text: 'Zum Schluss greift ein Kampfpanzer mit Geleit an. So lange müssen die Träger warten.' }
 }, {
   title: 'Roter Ahorn', sector: 'Ahornschrein',
-  brief: 'Schütze 5.000 Menschen auf ihrem Weg durch das Tempeltor. Halte den Hof 75 Sekunden und beobachte die Steinmauern auf beiden Seiten.',
-  order: 'Halte den Hof 75 Sekunden. 5.000 Menschen fliehen.',
-  goal: 'rescue', target: 75, population: 5000,
+  brief: 'Hinter dir verlassen Menschen den Schrein durch das Tempeltor. Halte den Weg 75 Sekunden lang und beobachte die Steinmauern auf beiden Seiten.',
+  order: 'Halte den Weg durch das Tempeltor 75 Sekunden lang frei.',
+  goal: 'rescue', target: 75,
   map: 'art/maps/map8.webp', atmosphere: 'leaves', steel: 0x6a4b41,
   light: { key: '#ffe4b8', lift: .26, cast: [-.36, .14, .30], wet: 0 },
   origin: 225, spawnY: 158, lane: 223, flankWidth: 88, waveInterval: 1.4,
@@ -62,7 +64,7 @@ export const missions = [{
   barriers: [], posts: [[61, 260, 74], [378, 220, 91], [59, 399, 62]],
   strikes: { every: 9, moves: ['single', 'pair'] },
   force: { mix: { light: 7, runner: 1, medic: 1 }, pack: .85, size: .54 },
-  stars: [['saved', 4700], ['loss', 4]], earn: [['elite', 1]],
+  stars: [['flow', 5], ['loss', 4]], earn: [['elite', 1]],
   finale: { kind: 'storm', tank: true, lead: 15, hp: 320, text: 'Zum Schluss rollt ein Kampfpanzer mit allen Reserven auf das Tor zu.' }
 }, {
   title: 'Grelle Gasse', sector: 'Neonviertel',
@@ -81,7 +83,7 @@ export const missions = [{
   title: 'Stählerne Sperre', sector: 'Sperrwerk',
   brief: 'Eisen-Oni rollt auf die Sperre zu. Zerstöre ihn, bevor er durchbricht. Nach jeder Salve muss er kühlen, dann trifft jeder Schuss voll. Tippe Werfer oder Kanone an, um sie auszuschalten.',
   order: 'Zerstöre Eisen-Oni, bevor die Sperre fällt.',
-  goal: 'boss', target: 7200, limit: 120, bossName: 'Eisen-Oni', look: 'oni',
+  goal: 'boss', target: 6000, limit: 120, bossName: 'Eisen-Oni', look: 'oni',
   ward: { name: 'Sperre', hp: 1000, lost: 'Sperre gefallen', cause: 'Eisen-Oni ist durchgebrochen', advice: 'Schalte die Kanone aus und lass niemanden lange an der Sperre stehen. Der Sanitätstrupp setzt sie instand. Volle Feuerkraft lohnt sich, wenn die Kühlschlitze glühen.' },
   map: 'art/maps/siege.webp', atmosphere: 'rain', wash: 'mist', steel: 0x4c5162,
   light: { key: '#c9b8ff', lift: .30, cast: [-.12, .12, .32], wet: .26 },
@@ -153,9 +155,9 @@ export const missions = [{
   finale: { kind: 'boot', hold: 8, text: 'Das letzte Relais braucht 8 Sekunden zum Hochfahren.' }
 }, {
   title: 'Letzte Karawane', sector: 'Güterbahnhof',
-  brief: '1.400 Menschen aus dem Krankenhaus gehen zu Fuß durch den Güterbahnhof. Halte den Weg vor deiner Truppe frei. Steht dort ein Gegner, müssen alle warten.',
-  order: 'Halte den Weg frei, bis alle 1.400 durch sind.',
-  goal: 'passage', target: 60, population: 1400,
+  brief: 'Die Menschen aus dem Krankenhaus gehen zu Fuß durch den Güterbahnhof. Halte den Weg vor deiner Truppe frei. Steht dort ein Gegner, müssen alle warten.',
+  order: 'Halte den Weg frei, bis die ganze Karawane durch ist.',
+  goal: 'passage', target: 60,
   map: 'art/maps/map3.webp', steel: 0x855333,
   light: { key: '#ffc27a', lift: .32, cast: [-.24, .30, .38], wet: 0 },
   origin: 235, spawnY: 162, lane: 235, flankWidth: 105, waveInterval: 1.295,
@@ -206,7 +208,7 @@ export const missions = [{
   cover: [[72,232,355],[220,378,-88],[76,154,245],[294,373,117],[273,380,-421],[83,168,-260]],
   barriers: [0,1,2,3,4,5], posts: [[100,190,58],[349,-305,68]],
   strikes: { every: 9, moves: ['half'] },
-  force: { mix: { light: 3, heavy: 4, shield: 2 }, size: 0.62 },
+  force: { mix: { light: 3, heavy: 4, shield: 2 }, size: 0.55 },
   stars: [['loss', 3], ['time', 54]], earn: [['battery', 1]],
   vehicles: [['tank', 480]],
   finale: { kind: 'landing', gunship: true, text: 'Halte den Landeplatz gegen Bodentruppen und einen Kampfhelikopter.' },
@@ -216,6 +218,13 @@ export const missions = [{
       {type:'gap', at:702, x:143, radius:54, label:'Links vorbei'},
       {type:'battery', at:832, post:1, label:'Flugabwehr 2'},
       {type:'landing', at:1320, x:225, radius:66, hold:8, label:'Landeplatz'}]}
+}, {
+  // No round on the ground: everything about it is in data/flak.js.
+  title: 'Gesperrter Himmel', sector: 'Luftstützpunkt', flak: true,
+  brief: 'Anfliegende Maschinen bedrohen den Stützpunkt. Halte ihn mit dem Flugabwehrgeschütz einsatzbereit, bis das schwere Angriffsflugzeug abgeschossen ist.',
+  order: 'Verteidige den Stützpunkt mit dem Flugabwehrgeschütz gegen drei Angriffswellen.',
+  goal: 'air', map: 'art/flak/sky.webp',
+  stars: [['base', 75], ['escaped', 2]], earn: []
 }, {
   title: 'Brennender Hafen', sector: 'Containerhafen',
   brief: 'Besetze Funkposten A links und B rechts für zusätzliche Unterstützung. Halte die Hafenflagge zehn Sekunden gegen den Gegenangriff.',
@@ -227,10 +236,10 @@ export const missions = [{
   cover: [[305,389,391],[66,143,-72],[75,142,226],[296,360,262],[294,372,-277],[68,129,-482]],
   barriers: [0,1,2,3,4,5], posts: [[367,140,58],[81,-300,66],[370,-558,59]],
   strikes: { every: 8, moves: ['half'] },
-  force: { mix: { light: 8, runner: 1, scout: 1 }, pack: 1, size: .92 },
+  force: { mix: { light: 8, runner: 1, scout: 1 }, pack: 1, size: .76 },
   stars: [['loss', 4], ['posts', 3]], earn: [['radio', 1], ['radio', 2]],
-  vehicles: [['gunship', 560]],
-  finale: { kind: 'flag', tank: true, hp: 520, text: 'Der Hafenkommandant führt den Gegenangriff im Kampfpanzer.' },
+  vehicles: [['gunship', 490]],
+  finale: { kind: 'flag', tank: true, hp: 430, text: 'Der Hafenkommandant führt den Gegenangriff im Kampfpanzer.' },
   assault: {speed:40,terrain:1800,checkpoints:[
       {type:'radio', at:326, x:140, radius:49, hold:4, label:'Funkposten A'},
       {type:'radio', at:773, x:310, radius:49, hold:4, label:'Funkposten B'},
@@ -269,9 +278,9 @@ export const missions = [{
   finale: { kind: 'armada', at: 54, hp: 520, berths: [2, [0, 'barge'], [3, 'barge']], text: 'Zum Schluss kommen zwei schwere Boote zugleich, eines in jeder Bucht.' }
 }, {
   title: 'Letzte Fähre', sector: 'Rettungsterminal',
-  brief: '640 Menschen warten auf die letzte Fähre. Halte die Rampe frei: Steht dort ein Gegner, kommt niemand an Bord. Boote landen links, Trupps laufen am Kai entlang auf die Fähre zu.',
-  order: 'Halte die Rampe frei, bis alle 640 an Bord sind.',
-  goal: 'ferry', target: 62, limit: 100, population: 640,
+  brief: 'Am Terminal warten viele auf die letzte Fähre. Halte die Rampe frei: Steht dort ein Gegner, kommt niemand an Bord. Boote landen links, Trupps laufen am Kai entlang auf die Fähre zu.',
+  order: 'Halte die Rampe frei, bis alle an Bord sind.',
+  goal: 'ferry', target: 62, limit: 100,
   ward: { lost: 'Fähre verloren', cause: 'Die Fähre ist manövrierunfähig', advice: 'Stell die Truppe zwischen die Boote und die Rampe. Wer an der Fähre steht, beschädigt sie und hält alle auf. Der Sanitätstrupp setzt sie instand.' },
   map: 'art/maps/terminal.webp', atmosphere: 'sea', wash: 'mist', steel: 0x6a6570,
   light: { key: '#ffc48e', lift: .32, cast: [-.34, .16, .34], wet: .2 },
@@ -280,10 +289,10 @@ export const missions = [{
   barriers: [0, 1], posts: [],
   strikes: { every: 8, moves: ['single', 'pair', 'pincer'] },
   force: { mix: { light: 4, runner: 4, shield: 2, heavy: 2 } },
-  boats: { edge: 389, berths: [[74, 118], [146, 168], [212, 214]], raid: .5, waves: [[1, [0]], [9, [2]], [19, [1]], [27, [[0, 'barge']]], [35, [2]], [48, [1]]], marches: [[14, -1, ['runner', 'light', 'runner']], [31, 1, ['light', 'light', 'heavy']], [50, -1, ['runner', 'runner', 'light', 'light']]] },
+  boats: { edge: 389, berths: [[74, 118], [146, 168], [212, 214]], raid: .5, waves: [[1, [0]], [10, [2]], [21, [1]], [30, [2]], [47, [1]]], marches: [[14, -1, ['runner', 'light', 'runner']], [31, 1, ['light', 'light', 'heavy']], [50, -1, ['runner', 'runner', 'light', 'light']]] },
   assets: [{ kind: 'ferry', name: 'Fähre', x: 306, y: 410, half: 26, hp: 1500 }],
   stars: [['time', 76], ['ferry', 75]], earn: [['kills', 30]],
-  finale: { kind: 'armada', at: 54, hp: 520, berths: [0, [2, 'barge']], text: 'Zum Schluss laufen zwei Boote zugleich ein, eines davon schwer gepanzert.' }
+  finale: { kind: 'armada', at: 54, hp: 480, berths: [0, [2, 'barge']], text: 'Zum Schluss laufen zwei Boote zugleich ein, eines davon schwer gepanzert.' }
 }, {
   title: 'Sturmfront', sector: 'Außenmole',
   brief: 'Begleitboote decken die Landung. Sie bleiben draußen und feuern auf eure Stellung. Versenke alle Boote und räume die Mole, bevor die Signalanlage ausfällt.',
@@ -305,7 +314,7 @@ export const missions = [{
   title: 'Kaiken', sector: 'Tiefwasserbecken',
   brief: 'Der Landungskreuzer Kaiken hält auf den Kai zu. Seine Seiten sind gepanzert, trefft ihn von vorn. Lädt er sein Geschütz, bricht volles Feuer den Schuss ab. Später öffnet er die Rampe, und sein Schild wechselt die Seite.',
   order: 'Versenke Kaiken, bevor er die Hafenanlage zerstört.',
-  goal: 'boss', target: 20000, limit: 120, bossName: 'Kaiken', look: 'kaiken',
+  goal: 'boss', target: 13500, limit: 120, bossName: 'Kaiken', look: 'kaiken',
   ward: { name: 'Hafen', lost: 'Hafenanlage zerstört', cause: 'Beide Türme der Hafenanlage sind gefallen', advice: 'Tippe Kaiken an, sobald er lädt, dann feuern alle auf ihn und der Schuss fällt aus. Wer an einem Turm steht, muss schnell weg. Der Sanitätstrupp setzt die Türme instand.' },
   map: 'art/maps/basin.webp', atmosphere: 'sea', wash: 'mist', steel: 0x55606e,
   light: { key: '#ffc890', lift: .30, cast: [-.16, .14, .34], wet: .24 },
@@ -334,11 +343,15 @@ export const missions = [{
   }
 }];
 
-export const kinds = { extract: 'Evakuierung', capture: 'Eroberung', rescue: 'Verteidigung', clear: 'Säuberung', passage: 'Fluchtweg', hold: 'Stellung halten', shore: 'Hafenschutz', works: 'Anlagen schützen', ferry: 'Evakuierung', sweep: 'Seegefecht', boss: 'Bosskampf', relays: 'Relais sichern' };
+export const kinds = { extract: 'Evakuierung', capture: 'Eroberung', rescue: 'Verteidigung', clear: 'Säuberung', passage: 'Fluchtweg', hold: 'Stellung halten', shore: 'Hafenschutz', works: 'Anlagen schützen', ferry: 'Evakuierung', sweep: 'Seegefecht', boss: 'Bosskampf', air: 'Flugabwehr', relays: 'Relais sichern' };
 
+// The mission that is up: the first one that is still to be won.
 export const unlockIndex = goals => {
   const first = goals.indexOf(0);
   return first < 0 ? missions.length - 1 : first;
 };
+// The last mission that is open. It can lie beyond the one that is up: a mission that
+// came into the game later closes nothing a player had already reached.
+export const openIndex = goals => Math.max(unlockIndex(goals), Math.min(missions.length - 1, goals.findLastIndex(Boolean) + 1));
 // Later missions can be tried early, without a score.
 export const practiceMap = (level, limit) => level >= 5 && level > limit;

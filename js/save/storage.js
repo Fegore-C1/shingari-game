@@ -9,7 +9,8 @@ export const KEYS = Object.freeze({
   offline: 'fcOffline',
   replaced: 'fcBefore',
   probe: 'fcProbe',
-  course: 'fcCourse'
+  course: 'fcCourse',
+  flak: 'fcFlak'
 });
 
 // Private windows and closed frames may refuse storage. The game then runs on

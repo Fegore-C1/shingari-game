@@ -1,5 +1,5 @@
 import { fitKit } from '../data/supports.js';
-import { readProgress, writeProgress, starsOf } from './progress.js';
+import { packed, readProgress, writeProgress, starsOf } from './progress.js';
 import { KEYS, readJson } from './storage.js';
 
 // The saved game as one line of text. It can be copied into a note, sent or
@@ -22,7 +22,7 @@ function squadOf(value) {
 }
 
 export function encode(storage) {
-  const data = { p: readProgress(storage), s: squadOf(readJson(storage, KEYS.squad)) };
+  const data = { p: packed(readProgress(storage)), s: squadOf(readJson(storage, KEYS.squad)) };
   const body = toText(data);
   return MARK + ':' + body + ':' + checksum(body);
 }

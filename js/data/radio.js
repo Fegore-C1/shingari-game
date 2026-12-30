@@ -4,13 +4,13 @@
 // for names that depend on the set of rules.
 export const SPEAKER = 'Einsatzzentrale';
 export const calls = [{
-  before: ['Die Außenposten melden Feindkontakt. Bewaffnete Trupps kommen über die Nordbrücke.', 'Die Evakuierung braucht noch 90 Sekunden. 12.000 Menschen müssen durch die Schleuse.'],
+  before: ['Die Außenposten melden Feindkontakt. Bewaffnete Trupps kommen über die Nordbrücke.', 'Die Evakuierung braucht noch 90 Sekunden. Der Weg aus der Stadt führt über die Schleuse.'],
   after: 'Die letzte Gruppe ist durch. Nächstes Ziel ist der Pass.'
 }, {
   before: ['Die Bergrettung ist am Frostpass zu Fuß unterwegs. Sie trägt achtzehn Verletzte.', 'Auf dem Eis kommt sie nur langsam voran. In der Kurve steht eine Sperre, haltet sie.'],
   after: 'Alle achtzehn Verletzten sind über den Pass. Goro und sein Trupp schließen sich der Einheit an.'
 }, {
-  before: ['Im Ahornschrein haben 5.000 Menschen die Nacht verbracht. Das Tor ist schmal.', 'Bis alle hindurch sind, darf niemand die Treppe erreichen.'],
+  before: ['Im Ahornschrein haben viele Menschen die Nacht verbracht. Das Tor ist schmal.', 'Bis alle hindurch sind, darf niemand die Treppe erreichen.'],
   after: 'Der Schrein ist geräumt, das Tor steht noch. Sayo und ihr Trupp schließen sich der Einheit an.'
 }, {
   before: ['Viertausend Menschen sitzen im Neonviertel fest. Die Straße hinaus ist dicht.', 'Sie warten in den Hauseingängen. Sobald der Weg frei ist, laufen sie los.'],
@@ -28,14 +28,17 @@ export const calls = [{
   before: ['In den Schutzräumen ist der Strom ausgefallen. Die Aufzüge stehen, unten warten Menschen.', 'Drei Relais müssen wieder anlaufen. Der Gegner rückt mit Schilden vor.'],
   after: 'Die Aufzüge fahren wieder. In den Schutzräumen brennt Licht.'
 }, {
-  before: ['Das Krankenhaus ist geräumt. 1.400 Menschen gehen zu Fuß durch den Güterbahnhof.', 'Zwischen Halle und Gleisen gibt es nur einen Weg. Haltet ihn frei.'],
-  after: 'Alle 1.400 sind durch. Hinter ihnen liegt der Güterbahnhof still.'
+  before: ['Das Krankenhaus ist geräumt. Patienten und Pfleger gehen zu Fuß durch den Güterbahnhof.', 'Zwischen Halle und Gleisen gibt es nur einen Weg. Haltet ihn frei.'],
+  after: 'Die Karawane ist durch. Hinter ihnen liegt der Güterbahnhof still.'
 }, {
   before: ['Der Reaktor versorgt alle Lager an der Küste. {boss} hält genau darauf zu.', 'Dahinter gibt es keine zweite Linie. Er muss hier gestoppt werden.'],
   after: 'Die Lager haben Licht. Zum ersten Mal seit Tagen ist der Funk still.'
 }, {
   before: ['Am Luftstützpunkt sitzt noch eine Sanitätsstaffel fest. Sie ist freiwillig geblieben.', 'Ein Heli steht bereit. Er kann erst landen, wenn die Flugabwehr ausgeschaltet ist.'],
   after: 'Alle sind an Bord. Die Staffel ist auf dem Rückweg.'
+}, {
+  before: ['Die Zufahrt zum Stützpunkt ist gesichert. Jetzt kommen sie aus der Luft.', 'Die Luftaufklärung meldet mehrere Kontakte. Haltet die Basis einsatzbereit.'],
+  after: 'Der Himmel ist frei. Der Versorgungsbetrieb kann weiterlaufen.'
 }, {
   before: ['Sobald der Hafen frei ist, können die Schiffe zurückkommen.', 'Zwei Funkposten und die Flagge am Kai müssen besetzt werden.'],
   after: 'Die ersten Schiffe laufen ein. Sie bringen Menschen nach Hause.'
@@ -47,7 +50,7 @@ export const calls = [{
   after: 'Beide Zufahrten sind frei, das Tor läuft. Die Fähren können durch.'
 }, {
   before: ['Die Fähre ist noch am Terminal. Sobald die Rampe frei ist, bringen wir die Menschen raus.', 'Der Gegner kommt übers Wasser und am Kai entlang. Lasst niemanden an die Rampe.'],
-  after: 'Leinen los. Alle 640 sind an Bord, die Fähre läuft aus.'
+  after: 'Leinen los. Alle sind an Bord, die Fähre läuft aus.'
 }, {
   before: ['Die Mole hält vorerst. Die Landungsboote haben jetzt Begleitschutz. Lasst sie nicht durch.', 'Ohne die Signalanlage finden die Fähren im Sturm nicht herein. Sie steht mitten auf der Mole.'],
   after: 'Die Bucht ist leer, das Signal brennt. Draußen dreht die erste Fähre bei.'

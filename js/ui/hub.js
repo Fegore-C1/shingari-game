@@ -1,14 +1,17 @@
 import { $, text } from '../core/dom.js';
 import { missions } from '../data/missions.js';
-import { officers, catalog } from '../data/units.js';
+import { chiefSlot, officers } from '../data/units.js';
+import { hub, places } from '../data/scenery.js';
+import { regionOf } from '../data/world.js';
 import { upgradeCost } from '../save/progress.js';
+import { createAtmosphere } from './atmosphere.js';
 
 const squadNames = ['10 Ranger', 'Gemischte Truppe', 'Colossus'];
 
 // The command centre: the table in the picture leads to the missions, the rooms
 // below it to the other screens.
 export function createHub({ session, options, radio, go, deploy }) {
-  const scene = $('scene');
+  const scene = $('scene'), weather = createAtmosphere($('sceneWeather'), options);
 
   const affordable = slots => slots.some(i => {
     const cost = upgradeCost(session.data, i);
@@ -59,13 +62,19 @@ export function createHub({ session, options, radio, go, deploy }) {
       const safe = session.data.goals.filter(Boolean).length;
       text($('tableName'), `Missionen · ${safe}/${missions.length} gesichert`);
       $('tableShare').style.setProperty('--share', 100 * safe / missions.length + '%');
-      text($('quickInfo'), m.title + ' · ' + officers[squad.leader].name + ' · ' + squadNames[squad.mode]);
+      text($('quickInfo'), m.title + ' · ' + (m.flak ? 'Flugabwehr' : officers[squad.leader].name + ' · ' + squadNames[squad.mode]));
       room('spotDojo', affordable([0, 1, 2]), 'Ausbildung möglich');
-      room('spotLab', affordable([3, 4, 5]), 'Verbesserung möglich');
+      room('spotLab', affordable([3, 4, chiefSlot(squad.leader)]), 'Verbesserung möglich');
       const offered = first || session.onboarding.offered;
       offer(offered);
       if (!offered && !covered) call();
+      weather.play(hub);
+      // The first picture on the way into the mission.
+      new Image().src = places[regionOf(session.level).id].picture;
     },
-    leave: () => radio.close()
+    leave() {
+      radio.close();
+      weather.stop();
+    }
   };
 }

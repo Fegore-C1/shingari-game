@@ -12,7 +12,7 @@
 
 /* Cut corners as in the menus. These surfaces change colour while playing, so the
    corner is cut out and its outline drawn with --edge, the surface itself is --fill. */
-#hud,#note,#bar button,#march,#coach,.arriving .order { --cut:7px; --edge:#38535b; --w:1px; --at:calc(var(--cut)*.707 + var(--w)); --to:calc(var(--at) + .5px);
+#hud,#note,#bar button,#march,#coach,.arriving .order,#flakNote,#flakArms button,#flakLesson { --cut:7px; --edge:#38535b; --w:1px; --at:calc(var(--cut)*.707 + var(--w)); --to:calc(var(--at) + .5px);
   --corners:linear-gradient(135deg,var(--edge) var(--at),#0000 var(--to)) 0 0/16px 16px no-repeat border-box,linear-gradient(225deg,var(--edge) var(--at),#0000 var(--to)) 100% 0/16px 16px no-repeat border-box,linear-gradient(45deg,var(--edge) var(--at),#0000 var(--to)) 0 100%/16px 16px no-repeat border-box,linear-gradient(315deg,var(--edge) var(--at),#0000 var(--to)) 100% 100%/16px 16px no-repeat border-box;
   border:var(--w) solid var(--edge); border-image:none; border-radius:0; background:var(--corners),var(--fill);
   clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut)) }
@@ -105,69 +105,69 @@
 #coach .pair { grid-column:1/-1 } #coach button { min-height:46px } #coach .go { flex:1.5; justify-content:center } #coach .quiet { flex:1; font-size:14px }
 
 /* A short look at the outcome before the report covers the field. */
-#banner { position:absolute; inset:0; z-index:2; display:grid; place-content:center; justify-items:center; gap:8px; text-align:center; padding-bottom:16vh; background:linear-gradient(transparent 22%,#050c14b8 38% 50%,transparent 68%); animation:reveal .3s ease-out }
-#banner b { font:700 clamp(32px,9.6vw,52px)/1 var(--font); text-transform:uppercase; color:#fffaf0; text-shadow:0 3px 18px #000 }
-#banner span { font:700 14px/1.3 var(--code); color:var(--c); text-shadow:0 1px 6px #000 }
-#banner[data-result=lose] b,#banner[data-result=timeout] b { color:#f3b9c4 }
+:is(#banner,#flakBanner) { position:absolute; inset:0; z-index:2; display:grid; place-content:center; justify-items:center; gap:8px; text-align:center; padding-bottom:16vh; background:linear-gradient(transparent 22%,#050c14b8 38% 50%,transparent 68%); animation:reveal .3s ease-out }
+:is(#banner,#flakBanner) b { font:700 clamp(32px,9.6vw,52px)/1 var(--font); text-transform:uppercase; color:#fffaf0; text-shadow:0 3px 18px #000 }
+:is(#banner,#flakBanner) span { font:700 14px/1.3 var(--code); color:var(--c); text-shadow:0 1px 6px #000 }
+:is(#banner,#flakBanner)[data-result=lose] b,:is(#banner,#flakBanner)[data-result=timeout] b { color:#f3b9c4 }
 @keyframes reveal { from { opacity:0; transform:scale(1.05) } }
 
-#overlay { position:absolute; inset:0; z-index:3; background:#030b15b8; display:grid; place-items:center; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
-#panel { width:min(92%,440px); max-height:calc(95vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height:calc(95dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto; touch-action:pan-y; border:1px solid transparent; border-image:var(--s-panel) 16 fill/16px; padding:clamp(16px,4.6vw,26px) }
-#panel .picture { display:block; width:100%; margin:10px 0 }
-#panel h2 { font-size:clamp(32px,8vw,42px); margin:7px 0 10px }
-#panel p { margin:10px 0; font-size:15px }
-#panel strong { color:var(--c) }
-#panel button { width:100%; margin-top:10px; min-height:48px }
-#panel .go { justify-content:center; min-height:54px; margin-top:16px }
-#panel details { border-block:1px solid var(--line); padding:10px 0; font-size:14px; color:var(--muted) }
-#panel summary { cursor:pointer; padding:10px 0; color:var(--c); font-weight:bold }
-#panel details p { font-size:14px }
-#panel .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px }
-#panel .pair button { font-size:14px; padding:8px 6px }
-#panel .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0 }
-#panel .facts div { background:#0b1920c0; border:1px solid #38535b99; border-radius:4px; padding:8px 4px; text-align:center; font:600 11px/1.25 Arial; color:var(--muted) }
-#panel .facts b { display:block; font:bold 20px/1.1 Arial; color:#fff }
-#panel .goals { list-style:none; margin:10px 0; padding:0; font-size:14px; display:grid; gap:5px }
-#panel .goals li { display:flex; align-items:center; gap:9px; color:#9fb1bf }
-#panel .goals li:before { content:"☆"; font-size:20px; line-height:1; color:#718494 }
-#panel .goals .met { color:#f4f8fa } #panel .goals .met:before { content:"★"; color:var(--a) }
-#panel .goals .kept:before { content:"★"; color:#a98352 }
-#panel .goals em { font:700 10px/1 Arial; padding:3px 5px; color:#17120a; background:var(--a) }
-#panel .word { margin:12px 0; padding-left:10px; border-left:2px solid var(--c); color:#dbe6ef } #panel .word b { color:var(--c) } #panel .word p { margin:0 }
-#panel .goals span { margin-left:auto; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums }
-#panel .cause { background:#2b141bd9; border-left:3px solid var(--bad); border-radius:3px 6px 6px 3px; padding:10px 12px; margin:12px 0 }
-#panel .cause b { color:#f7d5dc } #panel .cause p { margin:6px 0 0; font-size:14px }
-#panel .cause div { display:grid; grid-template-columns:96px 1fr 40px; gap:8px; align-items:center; font:600 12px/1.7 Arial; color:#e5cdd2 }
-#panel .cause i { height:6px; border-radius:3px; background:linear-gradient(90deg,var(--bad) var(--n),#ffffff17 var(--n)) }
+#overlay,#flakOverlay { position:absolute; inset:0; z-index:3; background:#030b15b8; display:grid; place-items:center; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+:is(#panel,#flakPanel) { width:min(92%,440px); max-height:calc(95vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height:calc(95dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto; touch-action:pan-y; border:1px solid transparent; border-image:var(--s-panel) 16 fill/16px; padding:clamp(16px,4.6vw,26px) }
+:is(#panel,#flakPanel) .picture { display:block; width:100%; margin:10px 0 }
+:is(#panel,#flakPanel) h2 { font-size:clamp(32px,8vw,42px); margin:7px 0 10px }
+:is(#panel,#flakPanel) p { margin:10px 0; font-size:15px }
+:is(#panel,#flakPanel) strong { color:var(--c) }
+:is(#panel,#flakPanel) button { width:100%; margin-top:10px; min-height:48px }
+:is(#panel,#flakPanel) .go { justify-content:center; min-height:54px; margin-top:16px }
+:is(#panel,#flakPanel) details { border-block:1px solid var(--line); padding:10px 0; font-size:14px; color:var(--muted) }
+:is(#panel,#flakPanel) summary { cursor:pointer; padding:10px 0; color:var(--c); font-weight:bold }
+:is(#panel,#flakPanel) details p { font-size:14px }
+:is(#panel,#flakPanel) .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+:is(#panel,#flakPanel) .pair button { font-size:14px; padding:8px 6px }
+:is(#panel,#flakPanel) .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0 }
+:is(#panel,#flakPanel) .facts div { background:#0b1920c0; border:1px solid #38535b99; border-radius:4px; padding:8px 4px; text-align:center; font:600 11px/1.25 Arial; color:var(--muted) }
+:is(#panel,#flakPanel) .facts b { display:block; font:bold 20px/1.1 Arial; color:#fff }
+:is(#panel,#flakPanel) .goals { list-style:none; margin:10px 0; padding:0; font-size:14px; display:grid; gap:5px }
+:is(#panel,#flakPanel) .goals li { display:flex; align-items:center; gap:9px; color:#9fb1bf }
+:is(#panel,#flakPanel) .goals li:before { content:"☆"; font-size:20px; line-height:1; color:#718494 }
+:is(#panel,#flakPanel) .goals .met { color:#f4f8fa } :is(#panel,#flakPanel) .goals .met:before { content:"★"; color:var(--a) }
+:is(#panel,#flakPanel) .goals .kept:before { content:"★"; color:#a98352 }
+:is(#panel,#flakPanel) .goals em { font:700 10px/1 Arial; padding:3px 5px; color:#17120a; background:var(--a) }
+:is(#panel,#flakPanel) .word { margin:12px 0; padding-left:10px; border-left:2px solid var(--c); color:#dbe6ef } :is(#panel,#flakPanel) .word b { color:var(--c) } :is(#panel,#flakPanel) .word p { margin:0 }
+:is(#panel,#flakPanel) .goals span { margin-left:auto; white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums }
+:is(#panel,#flakPanel) .cause { background:#2b141bd9; border-left:3px solid var(--bad); border-radius:3px 6px 6px 3px; padding:10px 12px; margin:12px 0 }
+:is(#panel,#flakPanel) .cause b { color:#f7d5dc } :is(#panel,#flakPanel) .cause p { margin:6px 0 0; font-size:14px }
+:is(#panel,#flakPanel) .cause div { display:grid; grid-template-columns:96px 1fr 40px; gap:8px; align-items:center; font:600 12px/1.7 Arial; color:#e5cdd2 }
+:is(#panel,#flakPanel) .cause i { height:6px; border-radius:3px; background:linear-gradient(90deg,var(--bad) var(--n),#ffffff17 var(--n)) }
 
 /* The approach already shows map and squad. Order above, start below, the squad
    in between stays visible. A tap anywhere starts the round. */
 #overlay.arriving { background:linear-gradient(#040b13b0,transparent 34% 74%,#040b13e0 90%); backdrop-filter:none; -webkit-backdrop-filter:none; place-items:stretch center; cursor:pointer }
-.arriving #panel { width:calc(var(--fw)*.95); max-height:none; padding:max(12px,1.6vh) 0 calc(12px + env(safe-area-inset-bottom)); border:0; border-image:none; display:flex; flex-direction:column; justify-content:space-between }
+.arriving :is(#panel,#flakPanel) { width:calc(var(--fw)*.95); max-height:none; padding:max(12px,1.6vh) 0 calc(12px + env(safe-area-inset-bottom)); border:0; border-image:none; display:flex; flex-direction:column; justify-content:space-between }
 .arriving .order { position:relative; overflow:hidden; --fill:#0e1d26f4; border-left:4px solid var(--a); padding:14px 16px 16px }
-#panel .order img { display:block; width:calc(100% + 32px); aspect-ratio:900/470; object-fit:cover; object-position:50% 25%; margin:-14px -16px 11px }
-#panel .order h2 { font-size:clamp(28px,8vw,36px); margin:4px 0 6px }
-#panel .order p { margin:0 } .whole { white-space:nowrap }
-#panel .order .timer { position:absolute; left:0; bottom:0; height:4px; width:100%; background:var(--a); transform-origin:left; animation:approach var(--stay,1.6s) linear }
-#panel .ready p { margin:0 0 8px; text-align:center; text-wrap:balance; font-size:14px; text-shadow:0 1px 4px #000 }
-#panel .ready .go { margin:0 }
+:is(#panel,#flakPanel) .order img { display:block; width:calc(100% + 32px); aspect-ratio:900/470; object-fit:cover; object-position:50% 25%; margin:-14px -16px 11px }
+:is(#panel,#flakPanel) .order h2 { font-size:clamp(28px,8vw,36px); margin:4px 0 6px }
+:is(#panel,#flakPanel) .order p { margin:0 } .whole { white-space:nowrap }
+:is(#panel,#flakPanel) .order .timer { position:absolute; left:0; bottom:0; height:4px; width:100%; background:var(--a); transform-origin:left; animation:approach var(--stay,1.6s) linear }
+:is(#panel,#flakPanel) .ready p { margin:0 0 8px; text-align:center; text-wrap:balance; font-size:14px; text-shadow:0 1px 4px #000 }
+:is(#panel,#flakPanel) .ready .go { margin:0 }
 @keyframes approach { from { transform:scaleX(0) } }
 
 /* Pictures before and after the introduction: the scene above, words below. */
 #overlay.film { padding:0; background:#050b13; backdrop-filter:none; -webkit-backdrop-filter:none; place-items:stretch center }
-.film #panel { width:min(100%,540px); max-height:none; padding:0; border:0; border-image:none; display:flex; flex-direction:column }
+.film :is(#panel,#flakPanel) { width:min(100%,540px); max-height:none; padding:0; border:0; border-image:none; display:flex; flex-direction:column }
 .film .reel { position:relative; flex:1 1 0; min-height:210px; overflow:hidden }
 .film .reel img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:31% 50%; animation:ride 3.4s ease-out both }
 @keyframes ride { from { object-position:10% 50%; transform:scale(1.07) } }
 .film .reel::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 62%,#050b13) }
 .film .words { position:relative; margin-top:-34px; padding:0 18px max(14px,env(safe-area-inset-bottom)) }
-#panel .words p { margin:8px 0; line-height:1.35; text-wrap:pretty } #panel .words p b { color:var(--c) } #panel .words h2 { font-size:clamp(28px,8vw,36px); margin:4px 0 6px }
-#panel .words ul { margin:10px 0; padding:9px 12px; list-style:none; display:grid; gap:4px; background:#132630cc; border-left:3px solid var(--c) } #panel .words li b { color:var(--text) }
-#panel .words .fine { font-size:13.5px }
+:is(#panel,#flakPanel) .words p { margin:8px 0; line-height:1.35; text-wrap:pretty } :is(#panel,#flakPanel) .words p b { color:var(--c) } :is(#panel,#flakPanel) .words h2 { font-size:clamp(28px,8vw,36px); margin:4px 0 6px }
+:is(#panel,#flakPanel) .words ul { margin:10px 0; padding:9px 12px; list-style:none; display:grid; gap:4px; background:#132630cc; border-left:3px solid var(--c) } :is(#panel,#flakPanel) .words li b { color:var(--text) }
+:is(#panel,#flakPanel) .words .fine { font-size:13.5px }
 @media(max-height:730px) {
   #bar button { padding:5px 1px; min-height:50px }
   #bar svg { width:17px; height:17px; margin-bottom:2px }
   #march { bottom:calc(max(6px,env(safe-area-inset-bottom)) + 62px); height:74px }
   #march svg { width:24px; height:24px }
 }
-@media(max-height:600px) { #coach { gap:7px 10px; padding:9px } #coach.drawn { grid-template-columns:96px 1fr } #coach p { font-size:15px } #coach .fine { font-size:12.5px } #coach .call b { font-size:18px; margin-bottom:2px } #coach button { min-height:44px; padding-block:4px } #bar button:not(#chief) svg { display:none } #bar:not(.led) .s0[data-state=ready]+.s1+.s2+.s3:before { content:none } #bar #chief { padding-top:6px } #bar button { min-height:46px } #march { height:66px; bottom:calc(6px + 53px) } #banner { padding-bottom:10vh } }
+@media(max-height:600px) { #coach { gap:7px 10px; padding:9px } #coach.drawn { grid-template-columns:96px 1fr } #coach p { font-size:15px } #coach .fine { font-size:12.5px } #coach .call b { font-size:18px; margin-bottom:2px } #coach button { min-height:44px; padding-block:4px } #bar button:not(#chief) svg { display:none } #bar:not(.led) .s0[data-state=ready]+.s1+.s2+.s3:before { content:none } #bar #chief { padding-top:6px } #bar button { min-height:46px } #march { height:66px; bottom:calc(6px + 53px) } :is(#banner,#flakBanner) { padding-bottom:10vh } }

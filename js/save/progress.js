@@ -1,7 +1,6 @@
 import { rate } from '../data/goals.js';
 import { missions } from '../data/missions.js';
-import { catalog } from '../data/units.js';
-import { timeLimit } from '../data/rules.js';
+import { catalog, STEPS } from '../data/units.js';
 import { KEYS } from './storage.js';
 
 const valid = n => Number.isSafeInteger(n) && n >= 0;
@@ -15,22 +14,41 @@ function vector(values, size, max) {
   });
 }
 
-// levels: training and research. goals: reached star goals of each mission as bits
+// Format of the saved text in the field "v". Nothing that was bought or won gets lost.
+//   none: the improvements had four big steps, each of them is worth two of ten now
+//   2: seventeen missions. The air defence came in as the twelfth, what was won
+//      from there on moves one place further
+const VERSION = 3, OLD_STEPS = 4, FLAK = 11;
+const widened = list => Array.isArray(list) && list.length > FLAK ? [...list.slice(0, FLAK), 0, ...list.slice(FLAK)] : list;
+function upgraded(data) {
+  if (data.v === VERSION) return data;
+  if (![undefined, 2].includes(data.v) || !Array.isArray(data.levels)) throw new Error('Unknown progress');
+  let { levels } = data;
+  if (!data.v) {
+    if (levels.some(v => v > OLD_STEPS)) throw new Error('Unknown progress');
+    levels = levels.map(v => 2 * v);
+  }
+  return { ...data, levels, goals: widened(data.goals), best: widened(data.best) };
+}
+
+// levels: training and research, see catalog in data/units.js. goals: reached star goals of each mission as bits
 // 1, 2, 4, the first one is the victory. best: best scores.
 export function readProgress(storage) {
-  const data = JSON.parse(storage.getItem(KEYS.progress)) ?? { cr: 0, tp: 1, levels: [] };
-  if (!valid(data.cr) || !valid(data.tp) || !Array.isArray(data.levels) || data.levels.some(v => !valid(v) || v > 4) || data.levels.length > catalog.length) throw new Error('Invalid progress');
+  const data = upgraded(JSON.parse(storage.getItem(KEYS.progress)) ?? { v: VERSION, cr: 0, tp: 1, levels: [] });
+  if (!valid(data.cr) || !valid(data.tp) || !Array.isArray(data.levels) || data.levels.some(v => !valid(v) || v > STEPS) || data.levels.length > catalog.length) throw new Error('Invalid progress');
   return {
     cr: data.cr,
     tp: data.tp,
-    levels: vector(data.levels, catalog.length, 4),
+    levels: vector(data.levels, catalog.length, STEPS),
     goals: vector(data.goals, missions.length, 7),
     best: vector(data.best, missions.length, Number.MAX_SAFE_INTEGER)
   };
 }
 
+// The form that is stored and carried in a backup.
+export const packed = progress => ({ v: VERSION, ...progress });
 export function writeProgress(storage, progress) {
-  storage.setItem(KEYS.progress, JSON.stringify(progress));
+  storage.setItem(KEYS.progress, JSON.stringify(packed(progress)));
 }
 
 // "temporary" means that nothing can be saved, or that the saved text is damaged
@@ -50,8 +68,9 @@ export const starsOf = profile => profile.goals.map(count);
 export function report(s) {
   if (!s.result) throw new Error('Battle not finished');
   const won = s.result === 'win';
-  const reward = won ? 100 : Math.floor(Math.min(1, s.t / timeLimit(s.mission)) * 50);
-  const points = won ? 2 : Number(s.t >= 45);
+  // A defeat pays for the part of the order that was done, not for waiting.
+  const reward = won ? 100 : Math.floor(50 * Math.min(1, s.share));
+  const points = won ? 2 : Number(s.share >= .5);
   // Goals count one by one: bit 1 for the order, 2 and 4 for the others.
   const goals = won ? rate(s).reduce((bits, goal, i) => bits + (goal.met ? 1 << i : 0), 0) : 0;
   const stars = count(goals);
@@ -80,19 +99,18 @@ export function settle(profile, s) {
   return s.settled = {
     ...result,
     first,
+    // The next mission is new to the player.
+    opens: first && i + 1 < missions.length && !profile.goals[i + 1],
     // Goals reached for the first time and all of them so far.
     fresh: result.goals & ~before,
     reached: profile.goals[i],
     best: profile.best[i]
   };
 }
-const credits = [60, 100, 150, 210],
-  tech = [1, 2, 3, 4];
 
-export function upgradeCost(profile, index) {
-  if (!Number.isInteger(index) || !catalog[index]) return;
-  return (index < 3 ? credits : tech)[profile.levels[index]];
-}
+// The price of the next step, undefined at the top. Troops cost credits, all the rest
+// tech points.
+export const upgradeCost = (profile, index) => catalog[index]?.price[profile.levels[index]];
 
 export function purchase(profile, index) {
   const cost = upgradeCost(profile, index);

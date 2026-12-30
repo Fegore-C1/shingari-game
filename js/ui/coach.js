@@ -64,7 +64,7 @@ export function createCoach({ proceed, pause }) {
 export const arrivalPanel = () => `${film(pictures.arrival)}
   <div class="words"><small>Mission 00 · ${course.sector}</small><h2>${course.title}</h2><p>${course.order}</p><button class="go">Los</button></div>`;
 
-const ways = [['Missionen', 'am Kartentisch.'], ['Ausbildung', 'verbessert Ranger, Titan und Colossus und kostet Credits.'], ['Entwicklung', 'verbessert Truppen und Rekrutierung und kostet Tech-Punkte.']];
+const ways = [['Missionen', 'am Kartentisch.'], ['Ausbildung', 'verbessert Ranger, Titan und Colossus und kostet Credits.'], ['Entwicklung', 'verbessert alle Truppen und die vier Kommandanten und kostet Tech-Punkte.']];
 const campaign = (label, level) => `<button class="go" data-step="campaign">${label}Mission ${twoDigits(level + 1)}${label ? '' : ' starten'}</button>`;
 
 // What was lent for this one action, and when it is there for good.
