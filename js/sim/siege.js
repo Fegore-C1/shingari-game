@@ -2,19 +2,19 @@ import { clamp } from '../core/math.js';
 import { patterns, STRIKE } from './strikes.js';
 
 // Machines that are there from the first second and move towards something the
-// squad protects. This file holds what they have in common: size, weapons that
+// squad protects, see gate.js. This file holds what they have in common: size, weapons that
 // can be marked, damage, announced salvos and phases. How a machine moves and
-// fights is a file of its own: roller.js (Eisen-Oni) and strider.js (Kurogane).
+// fights is a file of its own: roller.js (Eisen-Oni), strider.js (Kurogane) and
+// cruiser.js (Kaiken).
 // All numbers are in missions.js.
 //
-// siege: style: roller or strider, wide, heart, tall: half width, height of the
-// middle and of the top at full size, ward: what is protected and what the report
-// says when it falls, gate: its health, from/to: way of the machine (its lowest
+// siege: style: roller, strider or cruiser, wide, heart, tall: half width, height of the
+// middle and of the top at full size, from/to: way of the machine (its lowest
 // point), armour: share of damage that comes through, escort: size of the waves
 // per phase, modules: health and place at full size, seen from the lowest point,
-// sealed: phase in which a module opens, phases: see the two files. enter: group
+// sealed: phase in which a module opens, plated: it takes every hit itself, no
+// matter what covers the machine, phases: see the three files. enter: group
 // that joins, gunship: brings a helicopter, text: message.
-export const GATE = Object.freeze({ y: 526, melee: [4, 0, 8], ram: 62, pause: 1.25 });
 const FAR = 170, NEAR = 484;
 // Things look smaller towards the horizon.
 const size = foot => .46 + .54 * (foot - FAR) / (NEAR - FAR);
@@ -23,7 +23,6 @@ const size = foot => .46 + .54 * (foot - FAR) / (NEAR - FAR);
 // fires at.
 export function initSiege(s) {
   const plan = s.mission.siege, hp = s.mission.target;
-  s.gate = { hp: plan.gate, full: plan.gate, hit: -9 };
   s.mark = null;
   s.broken = 0;
   s.boss = {
@@ -43,23 +42,22 @@ export function place(b) {
 // Weapons the squad can fire at now.
 export const openModules = b => Object.values(b.modules).filter(m => !m.broken && !(m.sealed > b.phase));
 
-// A shield covers one side and a little more. "x" is the place of the shooter,
-// nothing for hits from above.
-const covers = (s, b, x) => x != null && b.screen.up && s.t >= b.screen.ready && (x - b.x) * b.screen.side > -b.screen.margin;
+// A shield covers one side and a little more, two of them ("both") leave only a
+// lane in the middle. "x" is the place of the shooter, nothing for hits from above.
+const covers = (s, b, x) => {
+  const { up, ready, both, side, margin } = b.screen;
+  return x != null && up && s.t >= ready && (both ? Math.abs(x - b.x) > margin : (x - b.x) * side > -margin);
+};
 export const shut = (s, b, x) => b.screen ? covers(s, b, x) : b.armored;
 
 // Damage counts once: on the marked weapon or on the hull.
 export function wound(s, b, damage, part, x) {
-  const m = b.modules[part], held = shut(s, b, x), share = held ? s.mission.siege.armour : 1;
+  const m = b.modules[part], held = !(m?.plated && m.hp > 0) && shut(s, b, x), share = held ? s.mission.siege.armour : 1;
   if (held && b.screen) b.screen.hit = s.t;
   const dealt = damage * (m?.hp > 0 && !b.screen ? (1 + share) / 2 : share);
   if (m?.hp > 0) m.hp -= dealt;
   else b.hp -= dealt;
   b.strain += dealt;
-}
-export function damageGate(s, damage) {
-  s.gate.hp = Math.max(0, s.gate.hp - damage);
-  s.gate.hit = s.t;
 }
 
 // What a tap on the machine means: one of its weapons or the hull. The same
@@ -103,7 +101,7 @@ export function nextPhase(s, force, tell) {
   if (phase <= b.phase) return false;
   b.phase = phase;
   const { enter, gunship, text } = s.mission.siege.phases[phase];
-  force.group(...enter);
+  if (enter) force.group(...enter);
   if (gunship) force.gunship();
   tell(text, 2.4);
   return true;
@@ -112,7 +110,7 @@ export function nextPhase(s, force, tell) {
 export function lostModules(s, flash) {
   const lost = openModules(s.boss).filter(m => m.hp <= 0);
   for (const m of lost) {
-    m.broken = true;
+    m.broken = m.felled = true;
     s.broken++;
     flash(m.x, m.y, 66, '#ff8a3a');
   }

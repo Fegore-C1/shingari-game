@@ -1,5 +1,5 @@
 import { clamp } from '../core/math.js';
-import { CONVOY, crosses, damageConvoy } from './convoy.js';
+import { afloat, reach } from './boats.js';
 import { weight } from './force.js';
 import { hurt, fall, guests } from './harm.js';
 import { exposure } from './skills.js';
@@ -73,12 +73,15 @@ export function createCombat(s) {
   function targetFor(a) {
     // A marked weapon comes first, unless someone stands right in front.
     if (s.mark && s.boss.hp > 0 && !s.foes.some(f => f.y > 430 && f !== s.boss && f.hp > 0 && f.reserved < f.hp)) return s.boss;
+    // So does a boat the player has tapped. Heavy guns fire at boats anyway.
+    const boat = s.fleet && (s.focus || a.k === 2 && !a.guest && s.foes.find(f => f.boat && afloat(f) && f.reserved < f.hp));
+    if (boat && boat.reserved < boat.hp && !s.foes.some(f => f.y > 430 && f.hp > 0 && f.reserved < f.hp) && (a.air || !blocked(a.x, a.y - 16, boat.x, boat.y - 16))) return boat;
     // Heavy guns use the moments in which nothing protects the machine.
-    const held = s.gate && !a.air && shut(s, s.boss, a.x);
-    if (a.k === 2 && s.gate && s.boss.hp > 0 && !held) return s.boss;
+    const held = s.boss && !a.air && shut(s, s.boss, a.x);
+    if (a.k === 2 && s.boss?.hp > 0 && !held) return s.boss;
     let first, open, aiming, post, scout, last;
     for (const f of s.foes) {
-      if (f.hp <= 0) continue;
+      if (f.hp <= 0 || f.boat && !afloat(f)) continue;
       // Nobody wastes a shot on a shield while there is something else to hit.
       if (held && f === s.boss && f.screen) {
         last = f;
@@ -129,11 +132,6 @@ export function createCombat(s) {
         return dx * dx + dy * dy + dz * dz < radius * radius;
       };
       if (b.type == 'enemy') {
-        if (crosses(s, b)) {
-          damageConvoy(s, b.p * CONVOY.rifle);
-          flash(b.x, b.y, 12, '#ffb45a');
-          return false;
-        }
         let a = A.find(u => hit(u, u.k == 2 ? 26 : 17)) || guests(s).find(u => hit(u, u.k === 2 ? 26 : 17));
         if (!a) return true;
         hurt(s, a, b.p, b.from);
@@ -146,7 +144,7 @@ export function createCombat(s) {
         const m = u.modules[b.part];
         return m?.hp > 0 ? hit(m, 24) : hit(u, 46 * u.scale + 6);
       };
-      let f = s.foes.find(u => u.hp > 0 && (!u.low || b.air) && !b.seen.includes(u) && (u.modules ? touches(u) : hit(u, u.tank ? 29 : u.elite || u.air ? 26 : 16)));
+      let f = s.foes.find(u => u.hp > 0 && (!u.low || b.air) && !b.seen.includes(u) && (u.modules ? touches(u) : u.boat ? afloat(u) && reach(u, b.x, b.y) < 4 : hit(u, u.tank ? 29 : u.elite || u.air ? 26 : 16)));
       if (!f) return true;
       if (!exposed(f) && !b.air) {
         flash(b.x, b.y, 6, '#ffd891');
@@ -162,7 +160,7 @@ export function createCombat(s) {
       if (f.modules) wound(s, f, b.p * w, b.part, b.start);
       else f.hp -= b.p * w * (f.mg && !f.air && !b.air && !f.shotAt ? .25 : 1);
       flash(b.x, b.y, b.r || 9, b.r ? '#ffc270' : '#80fafa');
-      if (b.r) for (let u of s.foes) if ((b.air || !u.low && !blocked(b.x, b.y, u.x, u.y - 16)) && u !== f && hit(u, b.r) && (b.air || exposed(u))) {
+      if (b.r) for (let u of s.foes) if ((b.air || !u.low && !blocked(b.x, b.y, u.x, u.y - 16)) && u !== f && (u.boat ? afloat(u) && reach(u, b.x, b.y) < b.r : hit(u, b.r)) && (b.air || exposed(u))) {
         if (b.p > 0) u.hit = s.t;
         if (u.modules) wound(s, u, b.p * .7 * factor(b.arm, u), undefined, b.start);
         else u.hp -= b.p * .7 * factor(b.arm, u);

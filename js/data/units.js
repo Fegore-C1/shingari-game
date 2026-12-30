@@ -47,7 +47,7 @@ export const officers = [{
 export const seats = [1, 3, 10, 2];
 export const presets = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0], [2]];
 
-// Preserve index order for fcProgress8.levels (0–2 troops, 3–5 research).
+// Preserve index order for "levels" of the saved game (0–2 troops, 3–5 research).
 export const catalog = [
   { title: 'Ranger', role: 'Infanterie · auch Nachschub', hp: 36, damage: 3 },
   { title: 'Titan', role: 'Schwere Infanterie · Durchschuss', hp: 133, damage: 10 },
@@ -59,7 +59,7 @@ export const catalog = [
 
 // Training a player usually has when a mission opens: troops from the credits
 // and research from the tech points of the victories so far.
-export const usual = [[0, 0], [0, 0], [1, 0], [1, 1], [2, 1], [2, 1], [2, 1], [2, 2], [3, 2], [3, 2], [3, 2], [4, 2]].map(([a, b]) => [a, a, a, b, b, b]);
+export const usual = [[0, 0], [0, 0], [1, 0], [1, 1], [2, 1], [2, 1], [2, 1], [2, 2], [3, 2], [3, 2], [3, 2], [4, 2], [4, 3], [4, 3], [4, 4], [4, 4], [5, 4]].map(([a, b]) => [a, a, a, b, b, b]);
 
 export const health = (kind, rank, armor) => Math.round(catalog[kind].hp * (1 + .1 * rank) * (1 + catalog[3].percent / 100 * armor));
 

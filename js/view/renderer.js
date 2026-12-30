@@ -1,6 +1,8 @@
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { drawAdvance, drawTargets } from './advance.js';
+import { createAssets } from './assets.js';
+import { createBoats } from './boats.js';
 import { createEffects } from './effects.js';
 import { createFallen } from './fallen.js';
 import { createHints } from './course.js';
@@ -29,24 +31,16 @@ export function createRenderer() {
   const figures = createFigures(g), soldiers = createSoldiers(g, paint, figures);
   const structures = createStructures(g, paint, figures, soldiers), shots = createShots(g, paint, figures);
   const skills = createSkills(g), shells = createShells(g), siege = createSiege(g, paint), control = createControl(g, paint);
-  const medics = createMedics(g, paint, soldiers), fallen = createFallen(), hints = createHints(g);
+  const boats = createBoats(g, paint, effects.emit), assets = createAssets(g, paint, effects.emit), medics = createMedics(g, paint, soldiers), fallen = createFallen(), hints = createHints(g);
 
   // Machines burn out instead of leaving a body.
   function wrecks(s, lost) {
     for (const { u, x, ground, red } of lost) {
       const y = ground + (s.front?.scroll || 0);
+      if (u.boat) continue;
       if (u.mg || u.boss || u.tank) for (let i = 0; i < (u.boss || u.tank ? 5 : 2); i++) effects.emit(x + (i % 2 ? 1 : -1) * i * 13, y - 10 - i * 7, s.t + i * .05, u.boss || u.tank ? 1.7 : 1.1, 0);
       else if (!red && u.k === 2) effects.emit(x, y - 16, s.t, 1.1, 0);
     }
-  }
-  // A damaged convoy smokes, the more the closer it is to breaking down.
-  let puffAt = 0;
-  function smoulder(s) {
-    const share = s.convoy.hp / s.convoy.full;
-    if (s.t < puffAt - 1) puffAt = 0;
-    if (share > .5 || s.t < puffAt) return;
-    puffAt = s.t + .25 + share;
-    effects.emit(s.wagon + 14, 516, s.t, .75, 0);
   }
   // Heavy steps throw up dust and shake the picture for a moment.
   let stomp = -9, shaken = false;
@@ -54,7 +48,7 @@ export function createRenderer() {
     const b = s.boss, age = s.t - b.stomp;
     if (b.stomp !== stomp) {
       stomp = b.stomp;
-      if (age >= 0 && age < .1) for (const side of [-1, 1]) effects.emit(b.x + (b.leg ? -.29 : .21) * shape.width + side * 13 * shape.scale, shape.foot - (b.leg ? 100 : 12) * shape.width / 560, s.t, .5 * shape.scale, 0);
+      if (b.leg !== undefined && age >= 0 && age < .1) for (const side of [-1, 1]) effects.emit(b.x + (b.leg ? -.29 : .21) * shape.width + side * 13 * shape.scale, shape.foot - (b.leg ? 100 : 12) * shape.width / 560, s.t, .5 * shape.scale, 0);
     }
     const down = b.hp <= 0 && shape.pose.fell !== null ? s.t - shape.pose.fell - 1 : -1;
     const force = down > 0 ? 5 * Math.exp(-down * 6) : 2.6 * shape.scale * Math.exp(-age * 13), still = force < .15 || document.body.classList.contains('calm');
@@ -62,6 +56,7 @@ export function createRenderer() {
     shaken = !still;
     $('stage').style.translate = still ? '' : '0 ' + (force * Math.cos((down > 0 ? down : age) * 46)).toFixed(2) + 'px';
   }
+  let puffAt = 0;
   // The same for a painted boss, from its second phase on.
   // Broken weapons burn, open slits let off steam, tracks throw up water.
   function overheat(s, shape) {
@@ -72,6 +67,7 @@ export function createRenderer() {
     if (!phase && !cooling && !rolling && !burning.length) return;
     // A chain of blasts runs over the machine when it falls.
     if (b.hp <= 0) {
+      if (s.t - (b.sunk ?? s.t) > 3) return;
       puffAt = s.t + .14;
       const n = Math.floor(s.t / .14), x = b.x + Math.sin(n * 2.4) * shape.width * .4, y = shape.top + shape.height * (.35 + .28 * Math.sin(n * 1.7));
       return effects.emit(x, y, s.t, 1.15, 0);
@@ -117,10 +113,11 @@ export function createRenderer() {
     const front = 545 - (s.front?.rise || 0), near = [], far = [];
     const add = (y, draw) => (y < front ? far : near).push({ y, draw });
     for (const bank of s.mission.barriers || []) add(s.mission.cover[bank][2] - 1, () => effects.barrier(s, bank));
-    for (const f of s.foes) if (!f.boss && !f.station) add(f.y, () => f.tank ? armour(s, f) : soldiers.enemy(f));
+    for (const f of s.foes) if (!f.boss && !f.station && !f.boat) add(f.y, () => f.tank ? armour(s, f) : soldiers.enemy(f));
     // A painted boss is tall, so whoever walks behind it is covered.
-    if (bossShape(s)) add((s.boss.foot ?? 474) - 19, () => structures.boss(s));
+    if (bossShape(s) && !s.fleet) add((s.boss.foot ?? 474) - 19, () => structures.boss(s));
     if (s.gate) add(526, () => s.control ? control.supply(s) : siege.barrier(s));
+    for (const a of s.assets || []) if (a.kind === 'pump' || a.kind === 'beacon') add(a.y - 6, () => assets.draw(s, a));
     for (const a of s.control?.tanks || []) near.push({ y: a.y, draw: () => control.tank(s, a) });
     for (const a of s.army) near.push({ y: a.y, draw: () => ally(s, a) });
     // Whoever looks after the barrier stands in front of the first row.
@@ -174,13 +171,16 @@ export function createRenderer() {
     telegraph.ground(s);
     shells.ground(s);
     for (const c of s.control?.list || []) control.place(s, c);
-    for (const a of s.foes) if (!a.boss && !a.tank) soldiers.shadow(a, true);
+    for (const a of s.assets || []) if (a.kind === 'ferry') assets.ferry(s, a);
+    else if (a.kind === 'tower') assets.tower(s, a);
+    if (s.fleet && bossShape(s)) structures.boss(s);
+    if (s.fleet) boats.draw(s);
+    for (const a of s.foes) if (!a.boss && !a.tank && !a.boat) soldiers.shadow(a, true);
     for (const a of s.army) soldiers.shadow(a, false);
     for (const m of s.medics?.list || []) soldiers.shadow(m, false);
     wrecks(s, lost);
     soldiers.fallen(fallen);
     structures.goal(s);
-    if (s.convoy) smoulder(s);
     const shape = bossShape(s);
     if (shape) overheat(s, shape);
     if (shape?.pose) tremble(s, shape);
@@ -198,7 +198,9 @@ export function createRenderer() {
     effects.artillery(s);
     aiming(s);
     telegraph.above(s);
-    if (s.gate) siege.above(s);
+    if (s.boss) siege.above(s);
+    if (s.fleet) boats.above(s);
+    if (s.assets) assets.above(s);
     for (const c of s.control?.list || []) control.tag(s, c);
     shells.above(s);
     if (s.front) drawTargets(g, s);

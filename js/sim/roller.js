@@ -1,4 +1,5 @@
-import { GATE, damageGate, giveUp, lostModules, nextPhase, place, salvo } from './siege.js';
+import { GATE, damageGate } from './gate.js';
+import { giveUp, lostModules, nextPhase, place, salvo } from './siege.js';
 
 // Eisen-Oni moves in turns. While it rolls and fires its armour is shut,
 // afterwards it has to cool down and every shot counts. phases: speed, seconds
@@ -7,7 +8,7 @@ import { GATE, damageGate, giveUp, lostModules, nextPhase, place, salvo } from '
 const STUN = 4, CHARGE = 2.2;
 
 export function initRoller(s) {
-  Object.assign(s.boss, { armored: true, mode: 'roll', stirred: false });
+  Object.assign(s.boss, { armored: true, mode: 'roll', stirred: false, turn: 0 });
 }
 
 // The barrel aims at one third of the barrier. Without the gun nothing happens.
@@ -34,7 +35,7 @@ function next(s, b, mode, seconds) {
   b.salvo = 0;
   if (mode === 'roll') {
     b.stirred = false;
-    b.turn = (b.turn ?? 0) + 1;
+    b.turn++;
   }
 }
 

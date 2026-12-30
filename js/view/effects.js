@@ -74,6 +74,28 @@ export function createEffects(g) {
         const x = (time*20 + i*154)%790-170;
         puff(mist,x,70+i*60,160,29,.13);
       }
+    } else if (kind === 'sea' || kind === 'storm') {
+      // Glints that run over the water, above the edge of the quay only.
+      const edge = s.mission.boats.edge;
+      g.strokeStyle = '#d8f6ff';
+      g.lineWidth = 1.2;
+      for (let i=0;i<46;i++) {
+        const v = (time*(.16+i%5*.03)+i*.618)%1, y = 14+(i*97+time*5)%(edge-26), k = .5+y/edge;
+        const x = (i*173+Math.sin(time*.5+i)*10)%440+5;
+        g.globalAlpha = .34*Math.sin(Math.PI*v);
+        g.beginPath(); g.moveTo(x-9*k,y); g.quadraticCurveTo(x,y-3*k,x+9*k,y+k); g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (kind === 'storm') {
+        g.strokeStyle = '#a9cbe64d'; g.lineWidth = .8;
+        g.beginPath();
+        for (let i=0;i<120;i++) {
+          const z = .6+i%11/10, x = (i*139-time*z*92)%500, y = (i*197+time*z*520)%800;
+          const at = (x+500)%500-20;
+          g.moveTo(at,y); g.lineTo(at-6*z,y+17*z);
+        }
+        g.stroke();
+      }
     } else if (kind === 'spray') {
       for (let i=0;i<32;i++) {
         const a = i*5.2 + time*.12, v = (i*.73 + time*.63)%1;

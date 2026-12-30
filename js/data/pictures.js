@@ -11,7 +11,12 @@ export const face = leader => `art/face-${nameOf(leader)}.webp`;
 export const pictures = {
   tank: null,
   gunship: null,
+  craft: null,
+  barge: null,
+  gunboat: null,
   oni: 'art/boss-oni.webp',
   kuro: 'art/boss-kuro.webp',
-  chapters: [null, null, null]
+  kaiken: 'art/boss-kaiken.webp',
+  // In the report after the last mission of a region, by the id in world.js.
+  regions: {}
 };

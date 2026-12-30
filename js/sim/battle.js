@@ -1,4 +1,6 @@
 import { initAssault, moveAssault, resolveAssault } from './assault.js';
+import { initAssets, overrun } from './assets.js';
+import { boatAt, focusBoat, initFleet, updateFleet } from './boats.js';
 import { course as introduction } from '../data/course.js';
 import { missions } from '../data/missions.js';
 import { DELIVERY_COOLDOWN, SUPPORT_TIME, STEP, timeLimit } from '../data/rules.js';
@@ -9,11 +11,12 @@ import { recruitMotion, follow } from './formation.js';
 import { createEnemies } from './enemies.js';
 import { createCombat } from './combat.js';
 import { complete, updateObjective } from './objectives.js';
-import { initConvoy, repairConvoy } from './convoy.js';
 import { createForce } from './force.js';
 import { initFinale, updateFinale, settled } from './finale.js';
 import { SUPPORT_FIRE, initKit, updateTasks, updateShells, fireMortar } from './support.js';
 import { initControl, updateControl } from './control.js';
+import { initGate } from './gate.js';
+import { initCruiser, updateCruiser } from './cruiser.js';
 import { initRoller, updateRoller } from './roller.js';
 import { initSiege, moduleAt, markModule } from './siege.js';
 import { initStrider, updateStrider } from './strider.js';
@@ -25,7 +28,8 @@ import { initCourse, updateCourse, proceed, repeat, may } from './course.js';
 // How the bosses move and fight, named by "style" in missions.js.
 const machines = {
   roller: { init: initRoller, update: updateRoller },
-  strider: { init: initStrider, update: updateStrider }
+  strider: { init: initStrider, update: updateStrider },
+  cruiser: { init: initCruiser, update: updateCruiser }
 };
 
 // Radius of a shell of the Colossus. It pays off against dense groups.
@@ -53,7 +57,6 @@ export function createBattle({
     seed,
     remaining: 0,
     kind: null,
-    wagon: 88,
     t: 0,
     x: 225,
     target: 225,
@@ -88,8 +91,10 @@ export function createBattle({
     cleared: 0,
     saved: 0,
     // Damage taken by source. For the report only, no rule reads it.
-    harm: { sniper: 0, mg: 0, rifle: 0, melee: 0, boss: 0, strike: 0, tank: 0 },
+    harm: { sniper: 0, mg: 0, rifle: 0, melee: 0, boss: 0, strike: 0, tank: 0, boat: 0 },
+    // Seconds that count towards the order, and those the passage was blocked.
     travel: 0,
+    blocked: 0,
     arrived: 0,
     // Seats of everyone who was sent, for the share that comes back.
     sent: 0
@@ -100,7 +105,9 @@ export function createBattle({
   initSkill(s, leader);
   initFinale(s);
   initKit(s, kit);
-  if (mission.goal === 'convoy') initConvoy(s);
+  if (mission.ward?.hp) initGate(s);
+  if (mission.assets) initAssets(s);
+  if (mission.boats) initFleet(s);
   if (machine) {
     initSiege(s);
     machine.init(s);
@@ -143,7 +150,7 @@ export function createBattle({
     s.army.sort((a, b) => b.k - a.k);
   }
   presets[mode].forEach(recruit);
-  tell(s.front ? 'Vorrücken antippen · Seitlich ziehen zum Lenken' : 'Ziehen zum Ausweichen · Nachschub per Funk', s.control ? 2.4 : 6);
+  tell(s.front ? 'Vorrücken antippen · Seitlich ziehen zum Lenken' : s.boss?.screen?.both ? 'Seiten gepanzert · mittig vor dem Bug feuern' : s.fleet ? 'Boote versenken · antippen bündelt das Feuer' : 'Ziehen zum Ausweichen · Nachschub per Funk', s.control ? 2.4 : 6);
   function rescue() {
     if (s.medics) return;
     s.kit[3]--;
@@ -281,7 +288,8 @@ export function createBattle({
     if (s.front) moveAssault(s, dt, forward);
     updateObjective(s, dt, tell);
     updateFinale(s, force, tell);
-    if (s.gate) machine.update(s, dt, force, tell, combat.flash);
+    if (s.fleet) updateFleet(s, dt, force, tell, combat.flash);
+    if (machine) machine.update(s, dt, force, tell, combat.flash);
     if (s.control) updateControl(s, dt, tell, combat.shot);
     force.arrivals(tell);
     updateTasks(s, tell);
@@ -294,13 +302,12 @@ export function createBattle({
     formation(dt);
     if (s.medics) updateMedics(s, dt, health(0, ranks[0], ranks[3]) / health(0, 0, 0));
     support(dt);
-    if (s.convoy) repairConvoy(s, dt);
     combat.project(dt);
     enemies.update(dt);
     if (s.front) resolveAssault(s, dt, tell);
     if (course) updateCourse(s, tools);
     s.fx = s.fx.filter(v => (v.life -= dt) > 0);
-    if (!s.army.length || s.convoy?.hp <= 0 || s.gate?.hp <= 0) s.result = 'lose';
+    if (!s.army.length || overrun(s)) s.result = 'lose';
     else if (complete(s) && settled(s)) s.result = 'win';
     else if (s.t >= limit) s.result = 'timeout';
     s.t = Math.min(limit, s.t);
@@ -314,8 +321,18 @@ export function createBattle({
     step,
     action,
     mortar: place => fireMortar(s, place, tell),
-    // A place on the field or the name of a weapon.
-    mark: at => { if (s.gate) markModule(s, typeof at === 'string' ? at : moduleAt(s, at), tell); },
+    // A place on the field or the name of a weapon. A boat in front of a ship wins,
+    // and the squad follows one order at a time.
+    mark: at => {
+      const boat = s.fleet && typeof at !== 'string' && boatAt(s, at);
+      if (boat) {
+        s.mark = null;
+        return focusBoat(s, boat, tell);
+      }
+      const part = !machine ? undefined : typeof at === 'string' ? at : moduleAt(s, at);
+      if (part !== undefined) s.focus = null;
+      markModule(s, part, tell);
+    },
     skill,
     toggleCall,
     selectCargo,

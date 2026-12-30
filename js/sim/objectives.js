@@ -1,7 +1,10 @@
 import { assaultProgress, assaultGoal } from './assault.js';
-import { RELAY_KILLS } from '../data/rules.js';
+import { RELAY_KILLS, timeLimit } from '../data/rules.js';
 import { clamp } from '../core/math.js';
 import { finaleText } from './finale.js';
+import { kept } from './assets.js';
+import { afloat } from './boats.js';
+import { SINKING } from './cruiser.js';
 import { course, lessons } from '../data/course.js';
 const count = new Intl.NumberFormat('de-DE');
 
@@ -14,22 +17,44 @@ export function progress(s) {
   } = s.mission;
   switch (goal) {
     case 'rescue':
+    case 'shore':
       return Math.min(1, s.t / target);
     case 'clear':
     case 'relays':
       return Math.min(1, s.kills / target);
-    case 'convoy':
+    case 'passage':
+    case 'hold':
+    case 'works':
+    case 'ferry':
       return s.travel / target;
+    case 'sweep':
+      return cleared(s);
     case 'boss':
-      return clamp(1 - s.boss.hp / s.boss.full, 0, 1);
+      return s.fleet ? sunk(s) : clamp(1 - s.boss.hp / s.boss.full, 0, 1);
     default:
       throw new Error('Unknown objective: ' + goal);
   }
 }
 
-// Nobody passes the gate while attackers stand right in front of the squad.
+// Nobody passes while attackers stand right in front of the squad.
 const LINE = 470;
-const blockedWay = s => s.foes.some(f => !f.station && !f.boss && f.hp > 0 && f.y > LINE);
+export const blockedWay = s => s.foes.some(f => !f.station && !f.boss && f.hp > 0 && f.y > LINE);
+// Whoever stands at the ramp of the ferry holds up everyone who wants aboard.
+export const RAMP = Object.freeze({ half: 62, top: 392, bottom: 505 });
+export const rampBlocked = s => s.foes.some(f => !f.boat && f.hp > 0 && Math.abs(f.x - s.assets[0].x) < RAMP.half && f.y > RAMP.top && f.y < RAMP.bottom);
+// Share of all boats of the plan that are done with, the rest is for the soldiers
+// they left behind.
+const planned = ({ boats, finale }) => boats.waves.reduce((n, [, list]) => n + list.length, 0) + finale.berths.length;
+const pending = s => planned(s.mission) - s.fleet.sent + s.fleet.list.filter(afloat).length;
+function cleared(s) {
+  const left = pending(s);
+  return left ? .96 * (1 - left / planned(s.mission)) : ashore(s) ? .97 : 1;
+}
+// A ship has to go down, and whoever it brought ashore has to fall.
+const ashore = s => s.foes.filter(f => !f.boat && !f.boss && f.hp > 0).length;
+const under = s => s.boss.sunk !== null && s.t >= Math.min(s.boss.sunk + SINKING, timeLimit(s.mission));
+const sunk = s => s.boss.hp > 0 ? .96 * clamp(1 - s.boss.hp / s.boss.full, 0, 1) : ashore(s) || !under(s) ? .97 : 1;
+const gateShare = s => Math.ceil(100 * s.gate.hp / s.gate.full);
 
 export function objective(s) {
   if (s.course) return s.result ? course.closing : 'Einführung · ' + (lessons[s.course.step] ?? lessons.at(-1)).title;
@@ -48,10 +73,21 @@ export function objective(s) {
       return Math.min(target, s.kills) + ' / ' + target + ' Gegner besiegt';
     case 'relays':
       return s.relays + ' / ' + target / RELAY_KILLS + ' Relais · ' + Math.min(target, s.kills) + ' / ' + target;
-    case 'convoy':
-      return 'Konvoi · ' + Math.floor(progress(s) * 100) + ' % der Strecke · ' + Math.ceil(100 * s.convoy.hp / s.convoy.full) + ' % LP';
+    case 'passage':
+      return count.format(Math.floor(progress(s) * s.mission.population)) + ' / ' + count.format(s.mission.population) + ' durch' + (!s.result && blockedWay(s) ? ' · Weg versperrt' : '');
+    case 'shore':
+      return 'Kai halten · noch ' + Math.max(0, Math.ceil(target - s.t)) + ' s · ' + s.fleet.early + '/' + s.fleet.sent + ' versenkt';
+    case 'works':
+      return 'Links ' + s.assets.map(a => Math.ceil(100 * a.hp / a.full) + ' %').join(' · rechts ') + ' · noch ' + Math.ceil(target - s.travel) + ' s';
+    case 'ferry':
+      return count.format(Math.floor(progress(s) * s.mission.population)) + ' / ' + count.format(s.mission.population) + ' an Bord · Fähre ' + Math.ceil(100 * kept(s)) + ' %';
+    case 'sweep':
+      return (pending(s) ? 'Noch ' + pending(s) + ' Boote' : 'Kai räumen') + ' · Signalanlage ' + Math.ceil(100 * kept(s)) + ' %';
+    case 'hold':
+      return s.mission.ward.name + ' ' + gateShare(s) + ' % · noch ' + Math.ceil(target - s.travel) + ' s';
     case 'boss':
-      return s.mission.bossName + ' ' + Math.max(0, Math.ceil(100 * s.boss.hp / s.boss.full)) + ' % · ' + s.mission.siege.ward.name + ' ' + Math.ceil(100 * s.gate.hp / s.gate.full) + ' %';
+      if (s.fleet && s.boss.hp <= 0) return s.mission.bossName + ' gesunken' + (ashore(s) ? ' · Kai räumen' : ' · ' + s.mission.ward.name + ' ' + Math.ceil(100 * kept(s)) + ' %');
+      return s.mission.bossName + ' ' + Math.max(0, Math.ceil(100 * s.boss.hp / s.boss.full)) + ' % · ' + s.mission.ward.name + ' ' + (s.gate ? gateShare(s) : Math.ceil(100 * kept(s))) + ' %';
   }
 }
 
@@ -70,8 +106,8 @@ export function updateObjective(s, dt, tell) {
     tell('EMP · Relais aktiv · ' + s.relays + ' / ' + target / RELAY_KILLS);
   }
   if (goal === 'rescue' && !blockedWay(s)) s.saved = Math.min(s.mission.population ?? 12000, s.saved + (s.mission.population ?? 12000) / target * dt);
-  if (goal === 'convoy' && !s.convoy.halted) {
-    s.travel = Math.min(target, s.travel + dt);
-    s.wagon = 88 + 274 * s.travel / target;
-  }
+  // Evacuation on foot stops while the way is blocked. An ambush stops the clock
+  // of both orders until it is cleared, see finale.js.
+  if (goal === 'passage' && blockedWay(s) || goal === 'ferry' && rampBlocked(s)) s.blocked += dt;
+  else if (['passage', 'hold', 'works', 'ferry'].includes(goal) && !s.finale.halted) s.travel = Math.min(target, s.travel + dt);
 }

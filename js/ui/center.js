@@ -1,24 +1,22 @@
 import { $, text } from '../core/dom.js';
 import { createBackupPanel } from './backup.js';
 
-// Zentrum: settings, offline storage and saved game.
+// Settings, offline storage and saved game.
 export function createCenter({ options, storage, offline }) {
   const backup = createBackupPanel(storage);
   function show() {
-    $('optLabels').checked = options.labels;
     $('optCalm').checked = options.calm;
     $('optSound').checked = options.sound;
-    // Both switches only change styles and short camera moves.
-    document.body.classList.toggle('plain', !options.labels);
+    $('optCalls').checked = options.calls;
     document.body.classList.toggle('calm', options.calm);
   }
-  $('optLabels').onchange = event => { options.set('labels', event.target.checked); show(); };
+  $('optCalls').onchange = event => { options.set('calls', event.target.checked); show(); };
   $('optSound').onchange = event => { options.set('sound', event.target.checked); show(); };
   $('optCalm').onchange = event => { options.set('calm', event.target.checked); show(); };
   $('offlineGo').onclick = () => offline().state.phase === 'update' ? offline().update() : offline().store();
   $('offlineRemove').onclick = () => offline().remove();
   show();
-  return { section: 'center', title: 'Zentrum', enter() { show(); backup.refresh(); } };
+  return { section: 'center', title: 'Einstellungen', enter() { show(); backup.refresh(); } };
 }
 
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
@@ -32,7 +30,7 @@ export function showOffline({ phase, share, installed }) {
   spot.dataset.phase = phase;
   text($('offlineText'), {
     impossible: 'An dieser Adresse geht das nicht. Offline spielen braucht eine eigene Seite mit HTTPS. Deinen Spielstand kannst du hier trotzdem sichern und dort einspielen.',
-    off: apple ? 'Lege das Spiel als App auf den Home-Bildschirm. Dort speichert es sich vollständig und läuft ohne Internet.' : 'Speichert das ganze Spiel auf diesem Gerät, rund 9 MB.',
+    off: apple ? 'Lege das Spiel als App auf den Home-Bildschirm. Dort speichert es sich vollständig und läuft ohne Internet.' : 'Speichert das ganze Spiel auf diesem Gerät, rund 13 MB.',
     loading: 'Das Spiel wird gespeichert: ' + percent + '. Du kannst schon spielen.',
     ready: 'Offline bereit. Das Spiel startet jetzt auch ohne Internet.',
     failed: 'Die Verbindung ist abgebrochen. Was schon da ist, bleibt gespeichert.',

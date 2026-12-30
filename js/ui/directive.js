@@ -3,6 +3,8 @@ import { describe, skills } from '../data/skills.js';
 import { tasks } from '../data/supports.js';
 import { checkpoint, near } from '../sim/assault.js';
 import { atConsole, secured } from '../sim/control.js';
+import { rampBlocked } from '../sim/objectives.js';
+import { shut } from '../sim/siege.js';
 
 // Answers the two questions of an advance: what happens now, and what is the
 // squad waiting for? Pure functions of the round, shared by button and banner.
@@ -76,6 +78,8 @@ export function directive(s) {
   if (s.aiming) return s.aiming.valid ? { tone: 'go', text: 'Ziel antippen · dort schlägt die Granate ein' } : { tone: 'danger', text: 'Dort nicht möglich · anderes Ziel antippen' };
   if (s.t < s.until && !(s.front && s.t > 1.2 && /^Vorrücken antippen/.test(s.msg))) return { tone: 'info', text: s.msg };
   if (s.control && s.control.called === null) return consoles(s);
+  if (s.boss?.screen?.both && shut(s, s.boss, s.x)) return { tone: 'wait', text: 'Seiten gepanzert · mittig vor den Bug ziehen' };
+  if (s.mission.goal === 'ferry' && rampBlocked(s)) return { tone: 'wait', text: 'Rampe versperrt · ' + (s.x < s.assets[0].x - 50 ? 'nach rechts ziehen' : 'räumen') };
   if (!s.front) return { tone: 'info', text: errand(s) };
   const n = checkpoint(s), m = march(s), f = s.front;
   if (!n) return { tone: 'good', text: 'Ziel erreicht' };

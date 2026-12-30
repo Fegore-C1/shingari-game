@@ -12,7 +12,7 @@ export function createOnboarding(storage, data) {
     status: known.includes(saved?.status) ? saved.status : 'notStarted',
     seen: saved?.seen === true,
     // Offered once, and never to someone who has already won a mission.
-    get offered() { return state.status === 'notStarted' && !data.stars.some(Boolean); },
+    get offered() { return state.status === 'notStarted' && !data.goals.some(Boolean); },
     // A new player sees the opening scene once.
     get fresh() { return state.offered && !state.seen; },
     see() {

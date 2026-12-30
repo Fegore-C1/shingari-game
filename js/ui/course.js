@@ -79,7 +79,7 @@ export function createCourseEntry({ session, go }) {
     const card = $('courseCard');
     card.hidden = $('basics').hidden = !shown;
     // Whoever is past the first mission comes for the troops.
-    if (data.stars[0]) $('roster').after(card);
+    if (data.goals[0]) $('roster').after(card);
     text($('courseAgain'), onboarding.status === 'completed' ? 'Wiederholen' : 'Starten');
   };
 }

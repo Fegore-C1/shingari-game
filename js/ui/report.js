@@ -1,5 +1,6 @@
 import { twoDigits } from '../core/dom.js';
-import { missions, chapters } from '../data/missions.js';
+import { missions } from '../data/missions.js';
+import { levelsOf, regionOf } from '../data/world.js';
 import { SPEAKER, calls } from '../data/radio.js';
 import { answer } from '../data/forces.js';
 import { rate } from '../data/goals.js';
@@ -7,6 +8,7 @@ import { pictures } from '../data/pictures.js';
 import { MORTAR, supports, tasks } from '../data/supports.js';
 import { officers } from '../data/units.js';
 import { describe, skills } from '../data/skills.js';
+import { overrun } from '../sim/assets.js';
 import { MEDICS } from '../sim/medics.js';
 import { objective, progress } from '../sim/objectives.js';
 const GUN = 0, HELI = 2, MEDIC = 3;
@@ -19,18 +21,22 @@ function help(s) {
     [skills[leader].name, `Tippe unten auf das Bild von ${officers[leader].name}, einmal je Einsatz. ${describe(leader)}.`],
     ['Nachschub', 'Zwei Flüge je Mission: Ranger, Titanen oder ein Sani. Dazwischen liegen 18 Sekunden. Du kannst weiterziehen und weiterfeuern.'],
     ['Overdrive', 'Immer dabei. +60 % Feuerrate für 8 Sekunden, lädt sich in 45 Sekunden wieder auf.'],
-    kit.includes(MEDIC) && ['Sanitätstrupp', `Drei Sanitäter kommen zu Fuß, folgen dir ${MEDICS.stay} Sekunden lang und versorgen zuerst die am schwersten Verletzten. ${m.goal === 'convoy' || m.siege ? 'Was ihr schützt, reparieren sie auch. ' : ''}Sie können getroffen werden. Ein neuer Trupp kommt erst, wenn der alte weg ist.`],
+    kit.includes(MEDIC) && ['Sanitätstrupp', `Drei Sanitäter kommen zu Fuß, folgen dir ${MEDICS.stay} Sekunden lang und versorgen zuerst die am schwersten Verletzten. ${m.ward ? 'Was ihr schützt, reparieren sie auch. ' : ''}Sie können getroffen werden. Ein neuer Trupp kommt erst, wenn der alte weg ist.`],
     kit.includes(GUN) && ['Geschütz', 'Steht 16 Sekunden dort, wo du es rufst. Stark gegen alles, was nah herankommt.'],
     kit.includes(HELI) && ['Kampfheli', 'Greift 12 Sekunden lang von selbst an. Er trifft auch Schützen hinter ihrer Brüstung und andere Helikopter.'],
     kit.includes(MORTAR) && ['Mörser', 'Knopf antippen und das Ziel antippen, oder vom Knopf aufs Feld ziehen und loslassen. Währenddessen läuft alles langsamer. Ein roter Kreis heißt: dort nicht möglich, die Granate bleibt dir.'],
     ['Weitere Einsätze', `Jede Unterstützung hat einen Einsatz. Ein Zwischenziel bringt einen weiteren: ${m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ')}.`],
     m.posts.length && ['Stellungen', 'Hochgeschütze sind bis zur ersten Salve gepanzert. Scharfschützen sind nur zu treffen, wenn sie sich zeigen.'],
+    m.assets && ['Was ihr schützt', { works: 'Gegner, die auf ein Aggregat losgehen, lassen nur ab, wenn sie fallen. Verloren ist der Einsatz erst, wenn beide ausgefallen sind.', ferry: 'Die Menschen gehen nur an Bord, solange kein Gegner im markierten Bereich an der Rampe steht. Wer dort steht, beschädigt auch die Fähre.', sweep: 'Fällt die Signalanlage aus, ist der Einsatz verloren. Er endet, wenn kein Boot und kein Gegner mehr übrig ist.', boss: 'Die Türme links und rechts gehören zur Hafenanlage. Verloren ist der Einsatz erst, wenn beide gefallen sind.' }[m.goal]],
+    JSON.stringify(m.boats || '').includes('gunboat') && ['Begleitboote', 'Sie bleiben draußen, markieren die Truppe und feuern. Sinkt eines, bevor die Fläche sich schließt, fällt der Schuss aus.'],
+    m.boats && ['Landungsboote', 'Sinkt ein Boot, bevor die Rampe fällt, kommt niemand an Land. Tippe ein Boot an, dann feuert die Truppe zuerst darauf. Derselbe Tipp noch einmal gibt das Feuer frei. Gegner direkt vor der Truppe gehen immer vor.'],
     (vehicles.includes('tank') || m.finale.tank) && ['Kampfpanzer', 'Er kündigt jeden Schuss am Boden an. Wird er vorher zerstört, fällt der Schuss aus.'],
     (vehicles.includes('gunship') || m.finale.gunship) && ['Kampfhelikopter', 'Er markiert eine Fläche, feuert eine Salve und fliegt nach kurzer Zeit wieder ab.'],
     m.siege && [m.bossName, 'Tippe auf eine markierte Schwachstelle, dann zielt die Truppe darauf. Ein Tipp auf den Boss selbst lenkt das Feuer dorthin. Derselbe Tipp noch einmal gibt das Feuer frei.'],
-    m.siege?.guard && ['Sein Schild', 'Er deckt eine Seite und folgt euch langsam. „Offen“ zeigt, von wo ihr trefft. Lädt er, füllt euer Schaden die Anzeige über ihm. Ist sie voll, bricht der Schuss ab.'],
+    m.siege?.guard && ['Sein Schild', `${{ strider: 'Er deckt eine Seite und folgt euch langsam.', cruiser: 'Zuerst sind beide Seiten gedeckt. Fällt die Rampe, bleibt ein Schild, der mit jeder Runde die Seite wechselt.' }[m.siege.style]} „Offen“ zeigt, von wo ihr trefft. Lädt er, füllt euer Schaden die Anzeige über ihm. Ist sie voll, bricht der Schuss ab.`],
+    m.siege?.modules.ramp && ['Seine Rampe', 'Aus ihr kommen Landungsboote. Ist sie zerstört, setzt er niemanden mehr ab, und ein Kampfheli hilft euch für kurze Zeit.'],
     ['Truppen', 'Ranger sind stark gegen leichte Infanterie, Titanen gegen Gepanzerte und Schilde, der Colossus gegen dichte Gruppen.'],
-    ['Tastatur', '1 bis 4 Unterstützung, 5 Kommandant, 6 Mörser, M Waffe des Bosses, N Nachschub, Leertaste Vorrücken und Anhalten, Esc Pause.']
+    ['Tastatur', '1 bis 4 Unterstützung, 5 Kommandant, 6 Mörser, M Waffe des Bosses oder nächstes Boot, N Nachschub, Leertaste Vorrücken und Anhalten, Esc Pause.']
   ];
   return `<details><summary>Steuerung &amp; Unterstützung</summary>${lines.filter(Boolean).map(([name, words]) => `<p><b>${name}</b> ${words}</p>`).join('')}</details>`;
 }
@@ -39,7 +45,7 @@ const titles = {
   lose: 'Überrannt',
   timeout: 'Zeit abgelaufen'
 };
-export const outcome = s => s.convoy?.hp <= 0 ? 'Konvoi verloren' : s.gate?.hp <= 0 ? s.mission.siege.ward.lost : titles[s.result];
+export const outcome = s => overrun(s) ? s.mission.ward.lost : titles[s.result];
 // Source of damage and one thing to try next time.
 const causes = {
   melee: ['Nahkampf', 'Gegner kamen bis an die Truppe. Stell dich vor sie, damit alle feuern, und nutze Geschütz oder Overdrive, bevor sie nah sind.'],
@@ -47,6 +53,7 @@ const causes = {
   sniper: ['Scharfschützen', 'Der Kampfheli trifft sie auch hinter dem Schild. Verlasse die rote Bahn, bevor sie sich schließt.'],
   mg: ['Hochgeschütz', 'Räume die orange Fläche vor der Salve. Danach ist das Geschütz ungeschützt.'],
   strike: ['Mörser', 'Jeder Einschlag wird am Boden markiert. Zieh die Truppe ganz aus der Fläche, bevor sie sich schließt.'],
+  boat: ['Begleitboote', 'Sie markieren die Stelle, an der die Truppe steht. Weiche aus oder tippe sie an und versenke sie, bevor sie feuern.'],
   tank: ['Kampfpanzer', 'Er schießt dorthin, wo die Truppe bei der Ankündigung steht. Weiche aus oder zerstöre ihn vorher. Mörser, Titanen und der Colossus helfen.'],
   boss: ['Einschläge', 'Die Fläche zielt auf deine Position bei der Ankündigung. Zieh sie an einen Rand und wechsle dann die Seite.']
 };
@@ -59,7 +66,7 @@ export function diagnose(s) {
 }
 
 function unlockMessage(level) {
-  if (level === missions.length - 1) return 'Alle zwölf Missionen abgeschlossen!';
+  if (level === missions.length - 1) return 'Alle Missionen abgeschlossen!';
   const officer = officers.find(item => item.unlockAfter === level);
   const support = supports.find(item => item.unlockAfter === level);
   const fresh = [officer, support].filter(Boolean).map(item => item.name).join(' und ');
@@ -79,7 +86,7 @@ const advice = [
   'Hier kommen viele Gepanzerte und Schildträger. Am besten helfen Titanen.',
   'Hier kommt der Gegner in dichten Gruppen. Am besten hilft der Colossus.'
 ];
-const counsel = s => `<p>${advice[answer(s.mission)]}</p>`;
+const counsel = s => `<p>${s.fleet ? 'Jedes Boot, das du vor der Landung versenkst, erspart dir alle an Bord. Tippe es an, dann feuert die Truppe zuerst darauf.' : advice[answer(s.mission)]}</p>`;
 
 // A defeat names the main reason. Running out of time has a reason of its own.
 function lesson(s) {
@@ -87,19 +94,18 @@ function lesson(s) {
   const list = diagnose(s), top = list[0];
   if (s.result === 'timeout') {
     const rest = Math.max(0, Math.ceil(100 - 100 * progress(s)));
-    return `<div class="cause"><b>Es fehlten ${rest} %.</b><p>${s.front ? 'Rücke vor, sobald der Weg frei ist. Jede Sekunde vor einer Sperre fehlt am Ziel.' : 'Mehr Feuerkraft bringt Tempo. Rufe Ranger früh und nutze Overdrive jedes Mal, wenn er bereit ist.'}</p></div>`;
+    return `<div class="cause"><b>Es fehlten ${rest} %.</b><p>${s.front ? 'Rücke vor, sobald der Weg frei ist. Jede Sekunde vor einer Sperre fehlt am Ziel.' : s.mission.goal === 'passage' ? 'Gegner direkt vor der Truppe versperren den Weg. Räum sie früher ab, mit Geschütz oder Overdrive.' : s.mission.goal === 'ferry' ? 'Solange ein Gegner an der Rampe steht, kommt niemand an Bord. Stell die Truppe in die Nähe der Fähre.' : 'Mehr Feuerkraft bringt Tempo. Rufe Ranger früh und nutze Overdrive jedes Mal, wenn er bereit ist.'}</p></div>`;
   }
-  if (s.convoy?.hp <= 0) return `<div class="cause"><b>Der Konvoi wurde zerstört</b><p>Hinter ihm bist du in Deckung, aber er steckt die Treffer ein. Zieh die Truppe rechtzeitig weiter. Der Sanitätstrupp setzt ihn instand.</p>${counsel(s)}</div>`;
-  if (s.gate?.hp <= 0) return `<div class="cause"><b>${s.mission.bossName} ist durchgebrochen</b><p>${s.mission.siege.ward.advice}</p>${counsel(s)}</div>`;
+  if (overrun(s)) return `<div class="cause"><b>${s.mission.ward.cause}</b><p>${s.mission.ward.advice}</p>${counsel(s)}</div>`;
   if (!top) return '';
   return `<div class="cause"><b>Das hat die Truppe gestoppt</b>
   ${list.slice(0, 3).map(c => `<div>${c.name}<i style="--n:${c.share}%"></i>${c.share} %</div>`).join('')}
   <p>${top.advice}</p>${counsel(s)}</div>`;
 }
 
-// The end of a chapter has room for a painted picture.
+// The last mission of a region has room for a painted picture.
 function closing(s) {
-  const file = s.result === 'win' && pictures.chapters[chapters.findIndex(c => c.to === s.level + 1)];
+  const region = regionOf(s.level), file = s.result === 'win' && levelsOf(region).at(-1) === s.level && pictures.regions[region.id];
   return file ? `<img class="picture" src="${file}" alt="">` : '';
 }
 

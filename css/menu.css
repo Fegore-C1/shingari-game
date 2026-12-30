@@ -1,82 +1,66 @@
 /* Menus: one column in the shape of a phone, on every screen. */
-body::before { content:""; position:fixed; inset:-30px; background:url(../art/hq.webp) center/cover; filter:blur(18px) brightness(.32) }
+body::before { content:""; position:fixed; inset:-30px; background:url(../art/table.webp) center/cover; filter:blur(18px) brightness(.32) }
 .page,#hub { position:fixed; inset:0; width:min(100%,540px); margin:auto }
-.page { padding:calc(var(--top) + 6px) 14px 0; overflow:hidden auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; background:linear-gradient(#050c16e0,#050c16b8 30%,#050c16f2) }
-.page { animation:open .26s ease-out }
+.page { padding:calc(var(--top) + 6px) 14px 0; overflow:hidden auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; background:linear-gradient(#081219e0,#081219b8 30%,#081219f2) }
+.page { animation:open .22s ease-out }
 @keyframes open { from { opacity:0; transform:scale(.97) } }
-.dock { position:sticky; bottom:0; z-index:3; margin:auto -14px 0; padding:14px 14px var(--low); background:linear-gradient(transparent,#050c16 30%) }
+.dock { position:sticky; bottom:0; z-index:3; margin:auto -14px 0; padding:14px 14px var(--low); background:linear-gradient(transparent,#081219 30%) }
 .dock>button { width:100% }
-.panel,.mission,#roster section { background:var(--panel); border:1px solid var(--line); border-top:2px solid var(--c); padding:14px }
+.panel,.mission,#roster section,#offer { border:1px solid transparent; border-image:var(--s-panel) 16 fill/16px; padding:14px }
 .gain { color:var(--c); font-size:14px }
 .fine { color:var(--muted); font-size:13px }
 .line { display:flex; justify-content:space-between; align-items:center; gap:10px }
 
 /* Head line with name and credit */
-#shell { position:fixed; z-index:3; inset:0 0 auto; width:min(100%,540px); margin:auto; height:var(--top); padding:env(safe-area-inset-top) 16px 0; display:flex; align-items:center; justify-content:space-between; pointer-events:none; background:linear-gradient(#050910f2 60%,transparent) }
+#shell { position:fixed; z-index:3; inset:0 0 auto; width:min(100%,540px); margin:auto; height:var(--top); padding:env(safe-area-inset-top) 16px 0; display:flex; align-items:center; justify-content:space-between; pointer-events:none; background:linear-gradient(#081219f7 70%,transparent) }
 .brand { font-size:18px; letter-spacing:.16em; text-transform:uppercase; white-space:nowrap }
-.brand span { letter-spacing:0; font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP",sans-serif }
-#place { font-size:22px }
+#place { font-size:clamp(17px,5.6vw,22px); white-space:nowrap }
 body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 :is([data-screen=battle],[data-screen=story]) #shell,body:is([data-screen=battle],[data-screen=story])::before { display:none }
 #wallet { display:flex; gap:12px; font-size:13px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--a) }
-#wallet span+span { color:var(--c) }
 #wallet b { font-size:15px }
 
-/* Logo */
-#title { position:fixed; z-index:9; inset:0; background:#06050a url(../art/title.webp) center 46%/cover no-repeat; cursor:pointer }
+/* First picture. The logo is painted on its right side, so that side stays. */
+#title { position:fixed; z-index:9; inset:0; background:#06050a; cursor:pointer }
+#poster { display:block; width:100%; height:100%; object-fit:cover; object-position:80% 50% }
+#title::before { content:""; position:absolute; inset:auto 0 0; height:26%; background:linear-gradient(transparent,#05070dd9 70%) }
 #title small { position:absolute; inset:auto 0 calc(26px + env(safe-area-inset-bottom)); text-align:center; color:#d9e4ee; animation:fade 1s .4s backwards }
 #title.waiting small { visibility:hidden } #title.waiting::after { content:"Tippen zum Starten"; position:absolute; inset:auto 0 calc(24px + env(safe-area-inset-bottom)); text-align:center; font-weight:700; font-size:17px; color:#fff6e8; animation:call 1.2s ease-in-out infinite alternate } @keyframes call { from { opacity:.45 } }
-@media(min-aspect-ratio:7/10) { #title { background-size:auto 100% } }
+@media(min-aspect-ratio:7/10) { #poster { object-fit:contain; object-position:50% } }
 @keyframes fade { from { opacity:0 } }
 
-/* Command centre. All places are given in percent of the picture. */
-#hub { overflow:hidden; container-type:size; width:min(100%,540px,max(300px,70vh)) }
-/* On short screens the picture moves up, so the table stays above the button. */
-#scene { position:absolute; left:50%; top:min(0px,100vh - 124vw - 185px); top:min(0px,100cqh - 124cqw - 185px); translate:-50% 0; width:max(100vw,56.28vh); width:max(100cqw,56.28cqh); aspect-ratio:941/1672 }
+/* Command centre: the whole painting, below it the rooms and the way into battle.
+   On short screens the painting gets smaller, it is never cropped. */
+#hub { display:flex; flex-direction:column; gap:10px; padding-top:var(--top); overflow:hidden; background:linear-gradient(#08121900,#081219d9 62%) }
+#scene { flex:0 1 calc(min(100vw,540px)*1.075); min-height:130px; container-type:size; display:grid; place-items:start center; transform-origin:48% 78% }
+.painting { position:relative; width:min(100cqw,93.03cqh); aspect-ratio:894/961 }
 #scenery { display:block; width:100%; height:100% }
-.motion { position:absolute; inset:0; overflow:hidden; pointer-events:none }
-.motion i { position:absolute; will-change:opacity }
-.rain { left:7%; top:0; width:93%; height:30%; overflow:hidden; clip-path:polygon(0 36%,54% 15%,100% 0,100% 100%,0 100%); mask-image:linear-gradient(#000 60%,transparent); -webkit-mask-image:linear-gradient(#000 60%,transparent) }
-.rain::before { content:""; position:absolute; inset:-240px 0 0 -60px; opacity:.34; background:repeating-linear-gradient(104deg,transparent 0 17px,#bedcff8c 17px 18px,transparent 18px 31px) 0 0/60px 240px; animation:rain .9s linear infinite }
-@keyframes rain { to { transform:translate(-60px,240px) } }
-.alarm { left:-9%; top:12.6%; width:28%; aspect-ratio:1; background:radial-gradient(closest-side,#ff283ccc,transparent); animation:pulse 1.6s ease-in-out infinite }
-.drone,.screen { left:var(--x); top:var(--y); translate:-50% -50% }
-.drone { width:9px; height:9px; border-radius:50%; background:radial-gradient(closest-side,#fff3d6,#ffb45c80 50%,transparent); animation:blink 2.1s var(--d,0s) steps(1) infinite }
-@keyframes blink { 62% { opacity:.1 } 74% { opacity:1 } 80% { opacity:.1 } 90% { opacity:1 } }
-.screen { width:15%; aspect-ratio:1.5; background:radial-gradient(closest-side,#6fe9ff59,transparent); animation:pulse 2.9s var(--d,0s) ease-in-out infinite }
-.hologram { left:13%; top:63%; width:87%; height:17.4%; border-radius:50%; overflow:hidden; background:radial-gradient(closest-side,#28e6f073,transparent); animation:glow 3.4s ease-in-out infinite }
-.hologram::before { content:""; position:absolute; inset:0 auto 0 0; width:22%; background:linear-gradient(90deg,transparent,#a8fff64d); animation:sweep 4.6s linear infinite }
-@keyframes sweep { from { transform:translateX(-100%) } to { transform:translateX(560%) } }
-.beam { left:66.6%; top:55.2%; width:1.1%; height:10%; background:linear-gradient(transparent,#ff4256 40%,#ff8f9a); filter:blur(1px); animation:pulse 1.6s ease-in-out infinite }
-@keyframes pulse { 0%,100% { opacity:.18 } 50% { opacity:.95 } }
-@keyframes glow { 0%,100% { opacity:.4 } 50% { opacity:.95 } }
+.painting::after { content:""; position:absolute; inset:auto 0 -1px; height:9%; background:linear-gradient(transparent,#09141b); pointer-events:none }
+.scan { position:absolute; pointer-events:none; left:9%; top:69.5%; width:83%; height:33%; border-radius:50%; overflow:hidden } .scan::before { content:""; position:absolute; inset:0 auto 0 0; width:16%; background:linear-gradient(90deg,transparent,#a8fff624); animation:sweep 8s linear infinite }
+@keyframes sweep { from { transform:translateX(-100%) } to { transform:translateX(640%) } }
+/* The whole table can be tapped, its card shows how much of the coast is safe. */
+#spotTable { position:absolute; z-index:1; inset:69% 8% -12px; padding:0; border-image:none }
+#spotTable>span { position:absolute; bottom:0; left:50%; translate:-50%; width:max-content; min-width:min(100%,266px); padding:11px 16px 13px; border:1px solid transparent; border-image:var(--s-amber) 16 fill/16px; display:grid; grid-template-columns:1fr 18px; gap:8px; align-items:center; text-align:left; white-space:nowrap; font-size:17px; color:#fff }
+#spotTable>span::after { content:""; grid-area:1/2; height:18px; background:var(--a); -webkit-mask:var(--chevron) center/contain no-repeat; mask:var(--chevron) center/contain no-repeat }
+.meter { grid-column:1/-1; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--a) var(--share,0%),#ffffff26 0) }
+#rooms { flex:1 0 104px; max-height:172px; margin-top:12px; padding:0 14px; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:9px }
+#rooms button { position:relative; min-height:48px; padding:6px 8px 6px 16px; justify-content:flex-start; gap:13px; text-align:left; font-size:16px }
+#rooms button::before { width:26px; height:26px; color:#c9dcdc }
+/* News: an amber point beside the word. */
+#rooms .news::after { content:""; position:absolute; right:9px; top:7px; width:8px; height:8px; rotate:45deg; background:var(--a) }
+#rooms em { display:block; font-style:normal; font-size:12px; color:var(--a) }
+#hub .dock { position:relative; margin:auto 0 0; padding-top:0; background:none }
+#quick { position:relative; display:block; min-height:62px; padding-inline:46px; font-size:21px }
+#quick::before { position:absolute; left:22px; top:calc(50% - 13px); width:26px; height:26px } #quick::after { content:""; position:absolute; right:18px; top:calc(50% - 10px); width:20px; height:20px; background:currentColor; -webkit-mask:var(--chevron) center/contain no-repeat; mask:var(--chevron) center/contain no-repeat }
 
-/* Spots: a light on the thing and a label. The light pulses when there is news. */
-.spot { --tone:var(--c); position:absolute; left:var(--x); top:var(--y); translate:-22px -50%; display:flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 0 0 15px; background:none!important; border:0; box-shadow:none }
-.spot.gold,.spot.table { --tone:var(--a) } .spot.white { --tone:#f6f1e8 }
-.spot.left { flex-direction:row-reverse; translate:calc(-100% + 22px) -50%; padding:0 15px 0 0 }
-.spot i { position:relative; flex:none; width:14px; height:14px; border-radius:50%; background:radial-gradient(var(--tone) 38%,transparent 42%); box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 55%,transparent),0 0 12px var(--tone) }
-.spot.news i::after,.spot.table i::after { content:""; position:absolute; inset:0; border:2px solid var(--tone); border-radius:50%; animation:ping 1.8s ease-out infinite }
-@keyframes ping { from { opacity:.95 } to { transform:scale(2.7); opacity:0 } }
-.spot span { padding:7px 10px; background:#070c14e0; border:1px solid var(--tone); font-size:14px; white-space:nowrap }
-.spot.news span { box-shadow:0 0 14px color-mix(in srgb,var(--tone) 45%,transparent) }
-.spot.table { flex-direction:column; translate:-50% -22px; gap:9px; padding:11px 0 0 }
-.spot.table i { width:22px; height:22px }
-.spot.table span { padding:9px 14px; border-width:2px; font-size:17px }
-.spot em { font-style:normal; color:var(--a) } .spot em:not(:empty)::before { content:"· " }
-.plain .spot span { position:absolute; opacity:0; pointer-events:none }
-#hub .dock { position:absolute; inset:auto 0 0; margin:0; padding-top:0; background:linear-gradient(transparent,#050a12e6 60%) }
-.spots { display:flex; justify-content:space-between; margin:0 -8px 6px }
-.spots .spot { position:relative; left:0; top:0; translate:none }
-/* An open call takes the place of both. */
-.spots:has(+#radio:not([hidden])) { display:none }
-#quick { min-height:62px; font-size:20px }
-
-#radio { display:grid; grid-template-columns:84px 1fr; gap:12px; margin-bottom:10px; padding:12px; background:#081522; border:1px solid var(--line); border-left:3px solid var(--c); animation:open .22s ease-out }
-.caller { height:104px; border:1px solid var(--line); background:url(../art/hq.webp) 46.5% 43%/520% auto }
-#radio b { color:var(--c); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
-#radio p { min-height:4.2em; margin:3px 0 8px; font-size:15px }
-#radio button { min-height:44px; font-size:14px; padding:4px 6px }
+/* A call is a narrow bar below the head line. Only its ground lets the picture
+   through. On other screens than the command centre it takes a place of its own. */
+#radio { flex:none; display:grid; grid-template-columns:1fr auto auto; gap:6px; align-items:center; min-height:84px; padding:8px 8px 8px 12px; background:rgba(12,27,35,.88); border:1px solid transparent; border-image:var(--s-line) 16/16px; clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px); animation:open .22s ease-out }
+#radio[hidden] { display:none }
+#hub>#radio { position:absolute; z-index:2; inset:calc(var(--top) + 4px) 10px auto }
+#radio small { color:var(--muted); font-size:12px } #radio b { color:var(--c); font-size:12px; letter-spacing:.08em; text-transform:uppercase }
+#radio p { min-height:3.9em; margin-top:2px; font-size:14px; line-height:1.3 }
+#radio button { min-width:44px; min-height:44px; padding:4px 9px; font-size:14px }
 
 /* Quiet scenes: a slow camera over one painting, words like subtitles. */
 #story { position:fixed; inset:0; overflow:hidden; background:#050b13; cursor:pointer; user-select:none; -webkit-user-select:none }
@@ -87,92 +71,103 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 #story::before,#story::after { content:""; position:absolute; z-index:1; inset:0; pointer-events:none; background:linear-gradient(#050b1359,transparent 10% 50%,#050b13d9 80%,#050b13f2) }
 #story::after { z-index:3; background:#050b13; animation:dawn 1.6s ease-out both } @keyframes dawn { to { opacity:0 } }
 /* Nothing lies over the face, so words and buttons share the lower edge. */
-#story .pair { position:absolute; z-index:2; left:50%; translate:-50% 0; bottom:max(12px,env(safe-area-inset-bottom)); width:min(90%,560px); justify-content:space-between } #story button { flex:none; min-height:44px; padding:6px 13px; font-size:14px; font-weight:500; background:#07111cb3; border-color:#ffffff38 }
+#story .pair { position:absolute; z-index:2; left:50%; translate:-50% 0; bottom:max(12px,env(safe-area-inset-bottom)); width:min(90%,560px); justify-content:space-between } #story button { flex:none; min-height:44px; padding:6px 13px; font-size:14px; font-weight:500; border-image-source:var(--s-glass) }
 #storyLine { position:absolute; z-index:2; left:50%; bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px); translate:-50% 0; width:min(90%,560px); padding-left:14px; border-left:3px solid var(--a); animation:fade .5s ease-out }
 #storyLine b { display:block; margin-bottom:4px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--a) } #storyLine p { font-size:clamp(18px,4.9vw,22px); line-height:1.35; text-wrap:pretty; text-shadow:0 1px 8px #000 }
 #storyLine:not([data-who=Einsatzzentrale]) { border-color:var(--c) } #storyLine:not([data-who=Einsatzzentrale]) b { color:var(--c) }
 
 /* The first decision of a new player, in place of the start button. */
-#offer { display:grid; grid-template-columns:104px 1fr; gap:10px 12px; padding:12px; background:#081522; border:1px solid var(--line); border-left:3px solid var(--a) }
-#offer>button { grid-column:1/-1 } #offer p { font-size:15px; line-height:1.35 } #offer b { color:var(--c); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
-#offer .caller { height:auto; min-height:118px } #offer button { min-height:44px } #offer .go { min-height:58px; font-size:19px }
-/* Settings and a backup from another device stay within reach, the call to the
-   first mission comes after the decision. */
-#hub:has(#offer:not([hidden])) #spotRadio { display:none }
-#radio:not([hidden])~#offer { display:none!important }
+#offer { display:grid; gap:10px; padding:13px }
+#offer p { font-size:15px; line-height:1.35 } #offer b { color:var(--c); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
+#offer button { min-height:44px } #offer .go { min-height:58px; font-size:19px }
+/* Mission map: a painting that is always shown whole. The places on it are shares of
+   the painting, so they move and grow with it. Buttons stay below. */
+.atlas { padding:var(--top) 0 0; gap:0; background:#081219 }
+.atlas .dock { margin:0; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding-top:8px; background:#081219 }
+.sheet { flex:1 0 240px; container-type:size; display:grid; place-items:center }
+.chart { position:relative; width:min(100cqw,66.667cqh); aspect-ratio:832/1248 }
+.chart img { position:absolute; inset:0; width:100%; height:100% }
+#veil { pointer-events:none; z-index:2 }
+/* Below this height two missions would lie under one finger, so the page scrolls. */
+#region .sheet { flex-basis:352px }
+#region:has(#radio:not([hidden])) .sheet { flex-basis:270px }
+.area { position:absolute; translate:-50% -50%; min-width:44px; min-height:44px; padding:4px 9px; display:grid; place-content:center; justify-items:center; font-size:clamp(11.5px,3.5cqw,15px); line-height:1.25; white-space:nowrap; border-image-source:var(--s-glass) }
+.area span { font-size:clamp(10.5px,3cqw,13px); font-weight:500; color:#c3d0d2 } .area span:empty,.area i { display:none }
+.area.civil { border-image-source:var(--s-calm); font-weight:500; color:#cbd8d9 }
+.area.next { border-image-source:var(--s-amber); color:#fff } .area.next span { color:var(--glow) }
+.area.next i { display:block; position:absolute; left:50%; top:-7px; translate:-50%; width:13px; height:13px; rotate:45deg; background:var(--a); border:2px solid #0b171e }
+/* State by shape and sign, not only by colour: a lock, a broken ring for missions
+   without a score, stars below, a diamond for a boss. */
+.pin { --tone:var(--c); --width:2.5px; position:absolute; translate:-50% -50%; width:46px; height:46px; min-height:0; padding:0; display:grid; place-items:center; font-size:16px; color:#fff; border-image:none; isolation:isolate }
+.pin::before { content:""; position:absolute; z-index:-1; inset:1px; border-radius:50%; background:#0c1a22f0; border:var(--width) solid var(--tone); box-shadow:0 0 0 2px #09141b99 }
+.pin.boss::before { inset:4px; border-radius:4px; rotate:45deg }
+.pin.done { --width:1.5px; --tone:#8fc4c4 } .pin.trial { --width:1.5px; --tone:#93a9af; color:#cfdadb } .pin.trial::before { border-style:dashed } .pin.closed { --width:1.5px; --tone:#5a7078; color:#9fb0b4 }
+.pin.chosen { --tone:var(--a); --width:3px; color:#fff } .pin.chosen::after { content:""; position:absolute; z-index:-1; inset:-5px; border:1.5px solid var(--a); border-radius:50%; opacity:.75 } .pin.boss.chosen::after { inset:-3px; border-radius:5px; rotate:45deg }
+.pin svg { position:absolute; right:-5px; top:-5px; width:19px; height:19px; padding:2px; border-radius:50%; background:#0b171e; color:#cfdadb }
+.pin i { position:absolute; left:50%; top:100%; translate:-50% -1px; font:12px/1 Arial; color:var(--a); text-shadow:0 1px 3px #000,0 0 3px #000,0 0 6px #000; white-space:nowrap } .pin.boss i { top:calc(100% + 4px) }
+#task { padding:10px 12px 11px; gap:5px } #task h2 { font-size:23px } #task .fine { min-height:2.7em } #task .pair { margin-top:1px } #task small { white-space:nowrap } #mapStart { flex:1.25; padding-inline:6px } #mapStart[data-plain]::before { display:none } #mapSquad { padding-inline:6px }
+#mapRadio { flex:0 0 52px; padding:0 } #mapRadio svg { display:block; width:24px; height:24px; margin:auto; color:var(--c) }
+#region>#radio { margin:6px 10px }
 
-/* Missions on the table */
-#map::before { content:""; position:absolute; z-index:-1; inset:0 auto auto 0; width:100%; aspect-ratio:390/774; background:url(../art/hq.webp) 57% 100%/231% auto; mask-image:linear-gradient(#0004 6%,#000 22% 62%,transparent 88%); -webkit-mask-image:linear-gradient(#0004 6%,#000 22% 62%,transparent 88%) }
-#map { background:#050c16; isolation:isolate; gap:8px }
-#chapters button { padding:4px; min-height:44px; font-size:14px }
-#table { position:relative; flex:1 0 232px; max-height:420px; margin:6px 0 }
-#table svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
-#routeLine { stroke:var(--c); stroke-width:2.5; stroke-dasharray:7 7; stroke-linecap:butt; animation:march 1.2s linear infinite }
-@keyframes march { to { stroke-dashoffset:-14 } }
-#nodes button { --tone:#7f9cb2; position:absolute; translate:-50% -50%; width:50px; height:50px; min-height:0; padding:0; border-radius:50%; font-size:17px; color:#dbe6ef; background:#0a1e2df2; border:2px solid var(--tone); box-shadow:0 0 0 4px #050c1680 }
-#nodes .done { --tone:var(--c); color:#fff } #nodes .open { --tone:#f6f1e8; color:#fff }
-#nodes .far { color:#a4b5c4 }
-#nodes .chosen { background:var(--a); border-color:#ffe1bd; color:#15100a; box-shadow:0 0 22px #ffa64d99 }
-#nodes .chosen::after { content:""; position:absolute; inset:-3px; border:3px solid var(--a); border-radius:50%; animation:ping 1.7s ease-out infinite }
-#nodes i { position:absolute; left:50%; top:100%; translate:-50% -2px; font:12px/1 Arial; color:var(--a); text-shadow:0 1px 3px #000,0 0 3px #000; white-space:nowrap }
 .mission { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:7px }
-.mission::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,#081522 30%,#0815228c),var(--map) center 22%/cover }
+.mission::before { content:""; position:absolute; z-index:-1; inset:1px; background:linear-gradient(90deg,#132630 34%,#13263099),var(--map) center 22%/cover; clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px) }
 .mission h2 { font-size:27px }
-.mission p { font-size:14px; line-height:1.35; color:#dbe6ef }
-.mission .fine { font-size:12.5px; color:#b9cad8 }
+.mission p { font-size:14px; line-height:1.35; color:#d5dedd }
+.mission .fine { font-size:12.5px; color:#b4c4c6 }
 .mark { color:var(--c) }
 #taskStars { color:var(--a); font:19px/1 Arial; letter-spacing:2px; white-space:nowrap }
 #orderHint { color:var(--c) }
 .intel { display:grid; gap:5px; padding:8px 0; border-block:1px solid var(--line) } .intel b { font-size:12px; letter-spacing:.06em; color:var(--c); text-transform:uppercase }
 #orderGoals { white-space:pre-wrap; color:var(--a) }
 #forces { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:5px }
-#forces li { padding:4px 8px; background:#050d17cc; border:1px solid var(--line); font-size:13px; font-weight:700; white-space:nowrap }
+#forces li { padding:4px 8px; background:#0b1920cc; border:1px solid var(--line); font-size:13px; font-weight:700; white-space:nowrap }
 #forces i { margin-left:6px; font:10px/1 Arial; letter-spacing:1px; color:var(--a) }
 
-/* Training and development are the same list. Training takes place in the hall:
-   its windows above, the cards on its floor. */
-#work { isolation:isolate }
-[data-screen=dojo] #work::before { content:""; position:fixed; z-index:-1; inset:0; width:min(100%,540px); margin:auto; background:linear-gradient(#050c1640,transparent 14%,transparent 30%,#050c16a0 46%,#050c16d9 60%,#0b1018 78%),url(../art/hall.webp) 0 max(-36vw,-194px)/100% auto no-repeat,#0b1018 }
-[data-screen=dojo] #work { background:none } [data-screen=dojo] #tip { margin-top:clamp(70px,19vh,190px); padding:9px 12px; background:#081522d9; border-left:3px solid var(--a) }
-[data-screen=dojo] #roster section { background:#081522e0 }
-#tip { font-size:14px; color:#dbe6ef }
+/* Rooms: a painting with its windows above, the cards on its floor. Only the ground
+   of the cards lets it through. */
+:is(#work,#center,#feedback) { isolation:isolate; background:none }
+:is(#work,#center,#feedback)::before { content:""; position:fixed; z-index:-1; inset:0; width:min(100%,540px); margin:auto; background:linear-gradient(#08121940,transparent 14%,transparent 30%,#081219a0 46%,#081219d9 60%,#09141b 78%),var(--room) 0 max(-36vw,-194px)/100% auto no-repeat,#09141b }
+#work { --room:url(../art/hall.webp) } [data-screen=lab] #work { --room:url(../art/workshop.webp) } #center { --room:url(../art/systems.webp) } #feedback { --room:url(../art/debrief.webp) }
+#tip,:is(#center,#feedback)>.panel:first-child { margin-top:clamp(70px,19vh,190px) }
+#tip { padding:9px 12px; background:#0e1e27e0; border-left:3px solid var(--a) }
+#tip { font-size:14px; color:#d5dedd }
 #notice { color:var(--c); font-size:14px }
 #roster { display:grid; gap:10px }
 #roster section { display:grid; grid-template-columns:92px 1fr; gap:10px 14px; align-items:center; padding:12px }
-.sigil { display:grid; place-items:center; align-self:stretch; color:var(--c); background:radial-gradient(#24485a,transparent 72%) }
+.sigil { display:grid; place-items:center; align-self:stretch; color:var(--c); background:radial-gradient(#21434d,transparent 72%) }
 .sigil canvas { width:100% } .sigil svg { width:50px }
 .spec { min-width:0 } .spec small { display:block; color:var(--muted); font-size:11px; letter-spacing:.02em; text-transform:none }
 .spec h2 { font-size:20px; margin:1px 0 3px } .spec p { font-size:14px }
 .tier { color:var(--a); font-size:13px; font-weight:700 } .tier span { font-family:Arial,sans-serif; letter-spacing:2px }
-#roster button { grid-column:1/-1; min-height:44px } #roster button:not(:disabled) { color:#15100a; background:linear-gradient(90deg,#ffb866,#ff8f38); border:0 }
+#roster button { grid-column:1/-1; min-height:44px } #roster button:not(:disabled) { color:var(--glow); border-image-source:var(--s-go) }
 
 /* Formation */
 #squad { gap:9px }
 .caption { display:flex; justify-content:space-between; align-items:baseline; margin-top:5px } .caption h3 { font-size:17px } .caption span { font-size:13px; color:var(--a) }
 .heads,.units,#kit { display:grid; gap:7px; grid-template-columns:repeat(4,1fr) } .units { grid-template-columns:repeat(3,1fr) }
 .heads button,.units button,#kit button { position:relative; padding:0 2px 8px; overflow:hidden; font-size:13px }
-.headshot { display:block; aspect-ratio:1; margin:0 -2px 6px; overflow:hidden } .headshot img { display:block; width:100%; height:auto }
+.headshot { display:block; aspect-ratio:1; margin:0 -1px 6px; overflow:hidden; clip-path:polygon(7px 1px,calc(100% - 7px) 1px,calc(100% - 1px) 7px,calc(100% - 1px) 100%,1px 100%,1px 7px) } .headshot img { display:block; width:100%; height:auto }
 .heads button:disabled img { filter:saturate(.35) brightness(.62) }
-.heads [data-need]:not([data-need=""])::after,#kit [data-need]:not([data-need=""])::after { content:"nach Mission " attr(data-need); position:absolute; inset:0 0 auto; padding:3px 0; font-size:10.5px; background:#050c16d9; color:#dbe6ef }
+.heads [data-need]:not([data-need=""])::after,#kit [data-need]:not([data-need=""])::after { content:"nach Mission " attr(data-need); position:absolute; inset:0 0 auto; padding:3px 0; font-size:10.5px; background:#081219d9; color:#d5dedd }
 .units canvas { display:block; width:min(100%,104px); margin:2px auto 0 } .units b { display:block; min-height:2.4em } .units sub { color:var(--muted); font-size:11px; font-weight:500; margin-top:3px }
 .block { display:grid; gap:9px } .block[hidden] { display:none }
 #kit button { display:flex; flex-direction:column; align-items:center; padding-top:9px } #kit svg { display:block; width:26px; height:26px; margin:0 auto 4px; color:var(--c) } #kit b { display:block } #kit sub { font-size:11px; font-weight:500; color:var(--muted); margin-top:3px }
 #kit button:disabled :is(svg,b) { opacity:.45 } #kit button:disabled sub { visibility:hidden } #kit [data-need]::after { inset:auto 0 0!important } #stages button { padding-inline:2px; font-size:14px }
-#novelty { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; padding:8px 12px 8px 8px; border-left:3px solid var(--a) } #novelty[hidden] { display:none }
+#novelty { display:grid; grid-template-columns:92px 1fr; gap:12px; align-items:center; padding:8px 12px 8px 8px; background:#132630b8; border-left:3px solid var(--a) } #novelty[hidden] { display:none }
 #novelty.wide { grid-template-columns:1fr; gap:8px; padding:0 0 11px } #novelty.wide p { padding:0 12px } #novelty.wide img { aspect-ratio:900/541; object-fit:cover; object-position:50% 20% }
-#novelty :is(canvas,img) { display:block; width:100%; background:radial-gradient(#4a2a2a,transparent 72%) } #novelty p { font-size:13.5px; color:#dbe6ef } #novelty b { display:block; color:var(--a); font-size:15px; margin-bottom:2px }
+#novelty :is(canvas,img) { display:block; width:100%; background:radial-gradient(#4a2a2a,transparent 72%) } #novelty p { font-size:13.5px; color:#d5dedd } #novelty b { display:block; color:var(--a); font-size:15px; margin-bottom:2px }
 #artState { color:var(--a); font-size:14px }
 /* The chosen commander: painted portrait, name and values are live text. */
-.leader { position:relative; flex:none; min-height:clamp(168px,46vw,216px); padding:14px 44% 14px 14px; display:flex; flex-direction:column; justify-content:center; gap:5px; border:1px solid var(--line); border-left:3px solid var(--c); background:linear-gradient(90deg,#081522 42%,#081522b0 58%,#08152200 78%),var(--portrait) right 4%/62% auto no-repeat,#081522 }
+.leader { position:relative; flex:none; min-height:clamp(168px,46vw,216px); padding:14px 44% 14px 14px; display:flex; flex-direction:column; justify-content:center; gap:5px; border:1px solid transparent; border-image:var(--s-line) 16/16px; clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px); background:linear-gradient(90deg,#132630 42%,#132630b0 58%,#13263000 78%),var(--portrait) right 4%/62% auto no-repeat,#132630; background-origin:border-box }
 .leader h4 { margin:0; font-size:25px; line-height:1 } .nick { display:flex; align-items:center; gap:7px; color:var(--a); font-size:15px; line-height:1.15 } .nick svg { flex:none; width:24px; height:24px }
-.perks { white-space:pre-line; line-height:1.3 } .ability { font-size:14px; line-height:1.3; color:#ffb3cd }
+.perks { white-space:pre-line; line-height:1.3 } .ability { font-size:14px; line-height:1.3; color:#e6b7c9 }
 .dock.pair { display:flex } .dock.pair>button { width:auto; padding:8px 6px; white-space:nowrap; flex:.6 } .dock.pair>.go { flex:1.4 }
 
 /* Introduction: briefing, and the way back to it in the training hall */
 #course { gap:8px; scroll-padding:70px 0 92px } #course .caption { margin-top:2px } #courseHead { flex:none; --map:url(../art/maps/checkpoint.webp); padding:12px 14px } #courseHead h2 { font-size:24px }
 #courseLeaders b { font-size:13px } #courseLeader { display:flex; align-items:center; gap:9px; line-height:1.3 } #courseLeader svg { flex:none; width:26px; height:26px; color:var(--a) } #courseLeader b { color:var(--a) }
 .seats { display:grid; grid-template-columns:104px 1fr; gap:12px; align-items:center } .seats img { display:block; width:100%; height:auto; border:1px solid var(--line) }
-#courseCard { display:grid; grid-template-columns:72px 1fr auto; gap:6px 12px; align-items:center; padding:10px; border-top-color:var(--a) } #courseCard[hidden] { display:none } #courseCard img { display:block; width:100%; height:auto } #courseCard h2 { color:var(--text); font-size:17px; margin:1px 0 2px } #courseCard button { min-height:44px } #courseFirst { grid-column:1/-1 }
+#courseCard { display:grid; grid-template-columns:72px 1fr auto; gap:6px 12px; align-items:center; padding:10px } #courseCard[hidden] { display:none } #courseCard img { display:block; width:100%; height:auto } #courseCard h2 { color:var(--text); font-size:17px; margin:1px 0 2px } #courseCard button { min-height:44px } #courseFirst { grid-column:1/-1 }
 #basics summary { cursor:pointer; min-height:30px; align-content:center; color:var(--c); font-weight:700 } #basicsList { display:grid; gap:12px; margin-top:8px }
 #basics figure { display:grid; grid-template-columns:118px 1fr; gap:12px; align-items:center; margin:0; font-size:14px; line-height:1.35 } #basics img { display:block; width:100%; height:auto } #basics figcaption b { display:block; color:var(--a) } #basics h3 { font-size:16px; margin-top:6px } #basics .face { grid-template-columns:72px 1fr } #basics svg { float:right; width:26px; height:26px; margin-left:6px }
 
@@ -182,13 +177,24 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 .panel ol { margin:0 0 8px; padding-left:22px; font-size:15px } .panel li { padding:3px 0 } .panel li::marker { color:var(--a) }
 .button { display:grid; place-items:center }
 #offlineBar { height:7px; background:linear-gradient(90deg,var(--c) var(--share),#ffffff1c var(--share)) }
-textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:0; background:#050d17; color:inherit; font:16px/1.35 var(--code); resize:vertical }
-#loadFound { display:grid; gap:8px; padding:12px; border-left:3px solid var(--a); background:#07131f } #loadFound b { color:var(--a) }
+textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:0; background:#0b1920; color:inherit; font:16px/1.35 var(--code); resize:vertical }
+#loadFound { display:grid; gap:8px; padding:12px; border-left:3px solid var(--a); background:#0b1920 } #loadFound b { color:var(--a) }
 #feedbackText { font-family:var(--font) }
 #feedbackFacts,#imprint { white-space:pre-line }
 #feedbackFacts { padding-left:10px; border-left:2px solid var(--line) }
 .release { text-align:center; font-size:12px; color:var(--muted) }
 
-@media(max-height:700px) { .seats { grid-template-columns:1fr } .seats img { display:none } #taskIntel { display:none } #table { flex-basis:190px } .mission { padding:11px 12px; gap:5px } .mission h2 { font-size:23px } .mission p { font-size:13px } #nodes button { width:46px; height:46px } }
-@media(max-height:600px) { #map { gap:6px } #table { flex-basis:168px } #map .dock { padding-top:6px } }
-@media(max-width:350px) { #centerNews { display:block } #centerNews::before { content:none!important } #roster section { grid-template-columns:72px 1fr } .spec h2 { font-size:18px } #wallet { gap:8px } .brand { font-size:16px } .spot span { font-size:13px } .heads button,.units button,#kit button { font-size:12px } }
+@media(max-height:700px) { .seats { grid-template-columns:1fr } .seats img { display:none } .mission { padding:11px 12px; gap:5px } .mission h2 { font-size:23px } .mission p { font-size:13px } #task { padding:7px 11px 8px; gap:3px } #task h2 { font-size:20px } #hub { gap:6px }
+  /* A new player reads and chooses, so the rooms make place for the painting. */
+  #offer { grid-template-columns:1.35fr 1fr; padding:9px 12px; gap:7px } #offer>div { grid-column:1/-1 } #offer button { padding-inline:4px } #offer .go { font-size:17px }
+  #hub:has(#offer:not([hidden])) #rooms { flex:0 0 44px; grid-template-columns:repeat(4,1fr); gap:5px } #hub:has(#offer:not([hidden])) #rooms button { min-height:44px; padding:4px 3px; justify-content:center; font-size:11.5px } #hub:has(#offer:not([hidden])) #rooms button::before { display:none } }
+@media(max-height:600px) { #task .fine { min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .atlas .dock button { min-height:44px } .atlas .dock { gap:6px; padding-top:6px } }
+/* Narrow phones: words before icons. */
+@media(max-width:380px) { #task small { font-size:11px; letter-spacing:.05em } #task .pair [data-icon]::before,#quick::before { display:none } #quick { padding-inline:12px 34px } #spotTable>span { padding-inline:13px; font-size:16px } #rooms button { padding-left:11px; gap:9px; font-size:15px } #rooms button::before { width:22px; height:22px } #hub:has(#offer:not([hidden])) #rooms button { font-size:11px } }
+@media(max-width:350px) { #task .pair { gap:6px } #task .pair button { padding-inline:4px; font-size:15px } #mapRadio { flex-basis:44px } #roster section { grid-template-columns:72px 1fr } .spec h2 { font-size:18px } #wallet { gap:8px } .brand { font-size:16px } #place { font-size:16.5px } #hub:has(#offer:not([hidden])) #rooms { flex-basis:93px; grid-template-columns:1fr 1fr } #hub:has(#offer:not([hidden])) #rooms button { font-size:14px } .heads button,.units button,#kit button { font-size:12px } }
+/* A phone on its side: the picture on the left, everything to tap on the right. */
+@media(orientation:landscape) and (max-height:520px) {
+  #hub,.atlas,#shell { width:min(100%,900px) } #spotTable { bottom:6px }
+  #hub { display:grid; grid-template:1fr auto/1fr 1fr; gap:8px 12px } #scene { grid-row:1/3; min-height:0 } #rooms { max-height:none; margin:0; padding:0 14px 0 0 } #hub .dock { padding-left:0 } #hub>#radio { right:50% }
+  .atlas { flex-direction:row; flex-wrap:wrap } .atlas .sheet { flex:1 0 50%; height:calc(100vh - var(--top)); height:calc(100dvh - var(--top)) } .atlas .dock { flex:0 1 44%; align-self:end; position:static } #region>#radio { flex:0 0 calc(100% - 20px) } #task .pair [data-icon]::before { display:none } .area { padding:3px 5px; font-size:10.5px } .area span { font-size:10px }
+}

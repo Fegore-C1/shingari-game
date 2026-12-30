@@ -24,7 +24,6 @@ export function createForce(s, { spawn, random }) {
     spawn(k, false, role);
     const f = s.foes.at(-1);
     if (role === 'shield') f.shield = 60;
-    if (s.convoy && !role && random() < 0.45) f.raid = true;
     return Object.assign(f, changes);
   }
   // Members of a dense group walk in two rows and leave the cover alone.

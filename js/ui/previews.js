@@ -1,4 +1,4 @@
-import { art } from '../view/art.js';
+import { art, sheets } from '../view/art.js';
 import { fighter } from '../view/troops.js';
 import { cannon, helicopter } from '../view/vehicles.js';
 
@@ -31,7 +31,11 @@ export function drawVehicle(canvas, kind) {
   g.clearRect(0, 0, canvas.width, canvas.height);
   g.translate(canvas.width / 2, canvas.height / 2);
   g.scale(scale, scale);
-  if (kind === 'tank') cannon(g, 'tank', { x: 0, y: 16, aim: { x: 40, y: 200 } }, 0);
+  const boat = { craft: ['boatCraft', 42], barge: ['boatBarge', 80], gunboat: ['boatGun', 40] }[kind];
+  if (boat) {
+    const [sheet, width] = boat, image = sheets[sheet], height = image ? width * image.naturalHeight / image.naturalWidth : 0;
+    if (image) g.drawImage(image, -width / 2, -height / 2, width, height);
+  } else if (kind === 'tank') cannon(g, 'tank', { x: 0, y: 16, aim: { x: 40, y: 200 } }, 0);
   else helicopter(g, 'raider', 0, 8, .3);
 }
 

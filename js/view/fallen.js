@@ -31,7 +31,7 @@ export function createFallen() {
       if (u.hp > 0 || u.deck?.y > 560) continue;
       const body = { u, red: last.red, x: last.x, ground: last.y - scroll, side: last.side, t: s.t };
       lost.push(body);
-      if (last.red ? u.station || u.boss || u.tank : u.k === 2) continue;
+      if (last.red ? u.station || u.boss || u.tank || u.boat : u.k === 2) continue;
       if (bodies.length === LIMIT) bodies.shift();
       bodies.push(body);
     }

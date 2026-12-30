@@ -1,5 +1,5 @@
 import { $, make, text } from '../core/dom.js';
-import { encode, decode, restore, before, summary } from '../save/backup.js';
+import { encode, decode, restore, before, outdated, summary } from '../save/backup.js';
 import { readProgress } from '../save/progress.js';
 
 // Copy, share and restore the saved game.
@@ -45,7 +45,7 @@ export function createBackupPanel(storage) {
     if (found.hidden) return;
     let backup;
     try { backup = decode(value); }
-    catch { return found.append(make('p', { textContent: 'Der Code ist unvollständig oder beschädigt. Kopiere ihn noch einmal komplett.' })); }
+    catch { return found.append(make('p', { textContent: outdated(value) ? 'Dieser Code stammt aus einer früheren Fassung. Dort hatten die Missionen eine andere Reihenfolge.' : 'Der Code ist unvollständig oder beschädigt. Kopiere ihn noch einmal komplett.' })); }
     const replace = make('button', { className: 'go', id: 'loadGo', textContent: 'Spielstand ersetzen' });
     replace.onclick = () => {
       try {

@@ -1,9 +1,11 @@
 import { clamp } from '../core/math.js';
 import { infantryFire as rifle, POST_TIMES } from '../data/rules.js';
 import { nextCover } from './cover.js';
-import { CONVOY, damageConvoy } from './convoy.js';
 import { hurt, fall, own } from './harm.js';
-import { GATE, damageGate, skirt } from './siege.js';
+import { GATE, damageGate } from './gate.js';
+import { raid } from './assets.js';
+import { gone, shoreline } from './boats.js';
+import { skirt } from './siege.js';
 import { driveTank, fly } from './vehicles.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -126,7 +128,7 @@ export function createEnemies(s, {
   function plan(f) {
     if (s.t < (f.think || 0)) return;
     f.think = s.t + .31 + .1 * Math.sin(f.phase);
-    let friends = f.role === 'medic' || f.role === 'shield' && f.shield > 0 ? s.foes.filter(u => u !== f && !u.boss && u.hp > 0 && !u.station && !u.low && dist(f, u) < 145) : null;
+    let friends = f.role === 'medic' || f.role === 'shield' && f.shield > 0 ? s.foes.filter(u => u !== f && !u.boss && !u.boat && u.hp > 0 && !u.station && !u.low && dist(f, u) < 145) : null;
     f.patient = null;
     f.guard = null;
     if (f.role === 'medic') {
@@ -153,8 +155,6 @@ export function createEnemies(s, {
       x = u.x + 14;
     } else if (f.k === 1) {
       x = clamp(450 - s.intel.x, 121, 329);
-    } else if (f.raid && f.y > 330 && s.convoy.hp > 0) {
-      x = s.wagon;
     } else if (f.y > 370) {
       x = clamp(s.intel.x + 65 * f.side, 60, 390);
     }
@@ -324,11 +324,12 @@ export function createEnemies(s, {
       s.elite = true;
       tell('Elite rückt an · Zwischenziel', 4);
     }
-    if (t >= s.spawn) {
+    // Where boats bring the enemy nobody walks in.
+    if (!mission.boats && t >= s.spawn) {
       s.spawn = t + mission.waveInterval - random() * .3;
       const n = t < 20 ? 2 : t < 45 ? 3 : t < 70 ? 4 : 6;
       // The last phase brings its own groups, a boss brings an escort.
-      force.wave(s.gate ? mission.siege.escort[s.boss.phase] : s.finale.from === null ? n : Math.ceil(n / 3));
+      force.wave(s.boss ? mission.siege.escort[s.boss.phase] : s.finale.from === null ? n : Math.ceil(n / 3));
     }
     if (s.posts < mission.posts.length && t > POST_TIMES[s.posts]) {
       emplacement(s.posts);
@@ -349,6 +350,7 @@ export function createEnemies(s, {
       else if (f.elite) s.elites++;
       return false;
     }
+    if (f.boat) return !gone(s, f);
     if (f.boss || !A.length) return true;
     if (f.tank) {
       driveTank(s, f, dt);
@@ -358,8 +360,11 @@ export function createEnemies(s, {
     // Stopped for a moment by the order of a commander.
     if (f.held > s.t) return true;
     if(s.front && f.station && f.y>539 && mission.goal!=='extract') return false;
+    if (f.raid && raid(s, f, dt, flash)) return true;
     enemy(f, dt);
-    if (s.gate && !f.station) skirt(s, f, dt);
+    // Nobody walks back into the water, not even to a wounded comrade.
+    if (mission.boats) f.y = Math.max(f.y, shoreline(s, f.x) + 8);
+    if (s.boss && !f.station) skirt(s, f, dt);
     if (mission.route === 'dam' && !f.station && f.y < 490) f.x = clamp(f.x, Math.min(231, Math.max(92, 231 - (f.y - 320) * .85)), Math.min(368, 394 - (f.y - 350) * .4));
     if (!f.station && mission.route === 'ring' && f.y >= mission.spawnY && f.y < 361) {
       // The well is open water. Commit to one bank until reaching the far lip.
@@ -374,7 +379,6 @@ export function createEnemies(s, {
     }
     if (f.station || f.garrison || f.y < 480-(s.front?.rise||0)) return true;
 
-    if (f.raid && s.convoy.hp > 0) return raid(f, dt);
     if (s.gate && f.k !== 1) return breach(f, dt);
 
     // Only units within melee range of the formation need a nearest-neighbour search.
@@ -407,20 +411,6 @@ export function createEnemies(s, {
       });
       if (a.hp <= 0) fall(s, a);
       if (f.k == 1) return false;
-    }
-    return true;
-  }
-  function raid(f, dt) {
-    const goal = { x: s.wagon, y: CONVOY.y - 24 }, d = dist(f, goal);
-    if (d > 30) {
-      const v = Math.min(1, f.v * dt * 1.6 / d);
-      f.x += (goal.x - f.x) * v;
-      f.y += (goal.y - f.y) * v;
-    } else if (f.cd <= 0) {
-      damageConvoy(s, f.elite ? 40 : [16, 24, 32][f.k]);
-      f.cd = .75;
-      flash(goal.x, goal.y, 30, '#ff633f');
-      if (f.k === 1) return false;
     }
     return true;
   }

@@ -1,10 +1,11 @@
 import { bossShape, createBosses } from './bosses.js';
-import { cannon, platform, bus } from './vehicles.js';
+import { cannon, platform } from './vehicles.js';
 import { plate } from './paint.js';
+import { createPassage } from './passage.js';
 
-// Things with a fixed place: high posts, the convoy and the boss.
+// Things with a fixed place: high posts, the way of the people on foot and the boss.
 export function createStructures(g, { rect, label }, figures, soldiers) {
-  const paintBoss = createBosses(g);
+  const paintBoss = createBosses(g), passage = createPassage(g, { rect });
   // Steel shield on the deck. Whoever leans out beside it can be hit.
   function parapet(x, y, side, open) {
     const left = x - side * 5 - 17;
@@ -34,18 +35,8 @@ export function createStructures(g, { rect, label }, figures, soldiers) {
     rect(x - wide / 2 + 4, top + 15, wide - 8, 2.4, '#3a3036');
     rect(x - wide / 2 + 4, top + 15, (wide - 8) * u.hp / u.full, 2.4, color);
   }
-  function convoy(s) {
-    const c = s.convoy, x = s.wagon;
-    bus(g, x, s.t);
-    const share = c.hp / c.full, color = share > .5 ? '#6fe9c8' : share > .25 ? '#ffbe66' : '#ff6a55';
-    // The bar flares up with every hit.
-    rect(x - 34, 499, 68, 9, s.t - c.hit < .15 ? '#fff1e2' : '#0a121e');
-    rect(x - 32, 501, 64, 5, '#2b3440');
-    rect(x - 32, 501, 64 * share, 5, color);
-    if (c.halted) label(x, 492, 'STEHT', '#ffd68a', 12);
-  }
   function goal(s) {
-    if (s.mission.goal === 'convoy') convoy(s);
+    if (s.mission.goal === 'passage') passage(s);
     if (s.boss && !bossShape(s)) boss(s);
   }
   function boss(s) {
@@ -57,11 +48,12 @@ export function createStructures(g, { rect, label }, figures, soldiers) {
     // On its way from the horizon the label stays below the instruments. Kurogane
     // is too tall for that, so it stands at his feet until there is room.
     const y = shape ? shape.top - 32 : b.y - 99;
-    status(s, b, !b.screen ? Math.max(112, y) : y < 128 ? b.foot + 16 : y);
+    status(s, b, !b.screen || s.fleet ? Math.max(112, y) : y < 128 ? b.foot + 16 : y);
   }
   const names = { stun: 'STEHT STILL', charge: 'LÄDT · VOLLES FEUER' };
   function stateOf(b) {
     if (names[b.mode]) return [names[b.mode], '#ff603c'];
+    if (b.screen?.both) return ['SEITEN GEDECKT', '#68dcff'];
     if (b.screen) return b.screen.broken ? ['OHNE SCHILD', '#ff603c'] : ['SCHILD', '#68dcff'];
     return b.armored ? ['GEPANZERT', '#68dcff'] : ['KÜHLT AB', '#ff603c'];
   }

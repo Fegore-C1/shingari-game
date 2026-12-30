@@ -1,4 +1,5 @@
 import { checkpoint } from './assault.js';
+import { launch } from './boats.js';
 
 // The last phase of a mission, one kind for each type of order. missions.js names
 // the kind and its numbers. Bosses have phases of their own, see siege.js.
@@ -6,7 +7,7 @@ const storm = {
   // Defence: the attackers throw in everything during the last seconds.
   begins: s => s.t >= s.mission.target - s.finale.lead,
   start(s, force) {
-    if (s.finale.tank) force.tank();
+    if (s.finale.tank) force.tank({ hp: s.finale.hp });
     else force.captain('STURMFÜHRER', s.finale.hp);
     force.group(4, ['light']);
   },
@@ -36,18 +37,18 @@ const boot = {
   done: s => s.t >= s.finale.from + s.finale.hold
 };
 const ambush = {
-  // Escort: the road is blocked until the ambush is broken.
+  // Passage and barrier: nothing goes on until the ambush is broken.
   begins: s => s.travel >= s.mission.target * s.finale.share,
   start(s, force) {
-    s.convoy.halted = true;
-    s.finale.group = [70, 105, 345, 380].map((x, i) => force.muster(i % 3 ? 'light' : 'heavy', { x, base: x, y: 215, role: '', routeBank: null, raid: true, ambush: true }));
-    s.finale.group.push(s.finale.tank ? force.tank({ x: 225 }) : force.captain('PLÜNDERER', s.finale.hp, { raid: true, ambush: true }));
+    s.finale.halted = true;
+    s.finale.group = [70, 105, 345, 380].map((x, i) => force.muster(i % 3 ? 'light' : 'heavy', { x, base: x, y: 215, role: '', routeBank: null }));
+    s.finale.group.push(s.finale.tank ? force.tank({ x: 225, hp: s.finale.hp }) : force.captain('PLÜNDERER', s.finale.hp));
   },
-  message: 'Hinterhalt · Konvoi steht',
+  message: s => 'Hinterhalt · ' + s.finale.stop,
   update(s, tell) {
-    if (!s.convoy.halted || s.finale.group.some(f => f.hp > 0) && s.t < s.finale.from + s.finale.hold) return;
-    s.convoy.halted = false;
-    tell('Straße frei · Konvoi rollt', 2);
+    if (!s.finale.halted || s.finale.group.some(f => f.hp > 0) && s.t < s.finale.from + s.finale.hold) return;
+    s.finale.halted = false;
+    tell('Hinterhalt geräumt · ' + s.finale.go, 2);
   }
 };
 const landing = {
@@ -72,7 +73,15 @@ const flag = {
   every: 2.6,
   wave: (s, force, n) => flank(s, force, n % 2 ? 1 : -1)
 };
-const kinds = { storm, captain, boot, ambush, landing, flag };
+const armada = {
+  // Harbour: the last boats come together, one of them carries a captain.
+  begins: s => s.t >= (s.finale.at ?? s.mission.target - s.finale.lead),
+  start(s) {
+    s.finale.berths.forEach((entry, i) => launch(s, entry, i ? 0 : s.finale.hp));
+  },
+  message: s => 'Letzter Anlauf · ' + ['', 'ein Boot', 'zwei Boote zugleich', 'drei Boote zugleich', 'vier Boote zugleich'][s.finale.berths.length]
+};
+const kinds = { storm, captain, boot, ambush, landing, flag, armada };
 
 // Attack from one side during an advance, where the road ends.
 // Riflemen stay at the edge and fire, the others run in.
@@ -95,7 +104,7 @@ export function updateFinale(s, force, tell) {
     f.from = s.t;
     f.next = s.t + kind.every;
     kind.start(s, force);
-    tell(kind.message, 2.6);
+    tell(typeof kind.message === 'function' ? kind.message(s) : kind.message, 2.6);
     return;
   }
   kind.update?.(s, tell);
@@ -113,6 +122,6 @@ export function finaleText(s) {
   if (f.from === null) return '';
   if (f.kind === 'captain' && f.captain.hp > 0) return 'Anführer · ' + Math.ceil(100 * f.captain.hp / f.captain.full) + ' % LP';
   if (f.kind === 'boot') return 'Letztes Relais · noch ' + Math.max(0, Math.ceil(f.from + f.hold - s.t)) + ' s';
-  if (f.kind === 'ambush' && s.convoy.halted) return 'Hinterhalt · noch ' + f.group.filter(u => u.hp > 0).length + ' Gegner';
+  if (f.halted) return 'Hinterhalt · noch ' + f.group.filter(u => u.hp > 0).length + ' Gegner';
   return '';
 }

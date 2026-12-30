@@ -1,9 +1,9 @@
 // Every name this game uses in the browser's storage, in one place. The first
 // two hold the campaign and the last squad. They must keep name and format.
-// Earlier versions also wrote fcRules, a choice of rules that no longer exists.
-// Nobody reads it, so every saved game plays by the same rules.
+// Up to Testversion 9 the campaign was called fcProgress8. Its missions had another
+// order, so it is left alone and nobody reads it.
 export const KEYS = Object.freeze({
-  progress: 'fcProgress8',
+  progress: 'fcProgress10',
   squad: 'fcSquad',
   display: 'fcDisplay',
   offline: 'fcOffline',

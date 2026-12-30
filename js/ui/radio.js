@@ -1,31 +1,37 @@
 import { $ } from '../core/dom.js';
+import { missions } from '../data/missions.js';
 import { SPEAKER, calls, closing } from '../data/radio.js';
 
-// Calls appear in a panel above the start button. The last line is the order.
-export function createRadio(session, heard) {
-  const panel = $('radio'), line = $('radioLine');
+// A call is a narrow bar below the head line. It comes in short parts, the last
+// one is the order. The level after the last mission stands for the closing words.
+export function createRadio() {
+  const panel = $('radio'), next = $('radioNext');
   let lines = [], part = 0, timer;
   $('radioWho').textContent = SPEAKER;
   function say(n) {
     clearTimeout(timer);
     part = n;
     const more = n + 1 < lines.length;
-    line.textContent = lines[n].replace('{boss}', session.mission.bossName).replace('{sector}', session.mission.sector);
-    $('radioNext').textContent = more ? 'Weiter' : 'Nochmal';
-    $('radioNext').hidden = lines.length === 1;
-    if (more) timer = setTimeout(() => say(n + 1), 4300);
+    $('radioLine').textContent = lines[n];
+    $('radioPart').textContent = lines.length > 1 ? n + 1 + ' / ' + lines.length : '';
+    if (!more && document.activeElement === next) $('radioClose').focus();
+    next.hidden = !more;
+    if (more) timer = setTimeout(() => say(n + 1), 2200 + 42 * lines[n].length);
   }
   function close() {
     clearTimeout(timer);
     panel.hidden = true;
   }
-  $('radioNext').onclick = () => say(part + 1 < lines.length ? part + 1 : 0);
+  next.onclick = () => say(part + 1);
   $('radioClose').onclick = close;
+  panel.onkeydown = event => { if (event.key === 'Escape') close(); };
   return {
     close,
-    open() {
-      heard();
-      lines = session.finished ? [closing] : [...calls[session.level].before, session.mission.brief];
+    // "host" is the screen that shows it.
+    open(host, level) {
+      const m = missions[level];
+      lines = m ? [...calls[level].before, m.order].map(line => line.replace('{boss}', m.bossName).replace('{sector}', m.sector)) : [closing];
+      host.prepend(panel);
       panel.hidden = false;
       say(0);
     }

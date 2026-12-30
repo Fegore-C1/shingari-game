@@ -1,5 +1,6 @@
 import { MORTAR, OVERDRIVE, supports, tasks } from '../data/supports.js';
 import { clamp } from '../core/math.js';
+import { afloat, reach } from './boats.js';
 import { wound } from './siege.js';
 import { exposure } from './skills.js';
 
@@ -66,20 +67,21 @@ export function updateShells(s, flash) {
     if (z.at > s.t) return true;
     flash(z.x, z.y, SHELL.reach + 22, '#8ffff0');
     for (const f of s.foes) {
-      if (f.hp <= 0 || f.air || Math.hypot(f.x - z.x, (f.y - z.y) * 1.15) > SHELL.reach + (f.modules ? 60 * f.scale : f.tank ? 14 : 0)) continue;
+      if (f.hp <= 0 || f.air || f.boat && !afloat(f)) continue;
+      if ((f.boat ? reach(f, z.x, z.y) : Math.hypot(f.x - z.x, (f.y - z.y) * 1.15)) > SHELL.reach + (f.modules ? 60 * f.scale : f.tank ? 14 : 0)) continue;
       f.shield = 0;
       f.hit = s.t;
       const damage = SHELL.damage * exposure(s, f, false);
       if (f.modules) wound(s, f, damage * SHELL.tank, s.mark);
-      else f.hp -= damage * (f.station ? SHELL.post : f.tank ? SHELL.tank : 1);
+      else f.hp -= damage * (f.station ? SHELL.post : f.tank || f.boat ? SHELL.tank : 1);
     }
     return false;
   });
 }
 // The place with the most to hit. First suggestion while aiming.
 export function bestPlace(s) {
-  const worth = f => f.station || f.tank ? 3 : f.captain || f.boss ? 2 : f.k === 2 ? 1.5 : 1;
-  const list = s.foes.filter(f => f.hp > 0 && !f.air && f.y > 90);
+  const worth = f => f.station || f.tank || f.boat ? 3 : f.captain || f.boss ? 2 : f.k === 2 ? 1.5 : 1;
+  const list = s.foes.filter(f => f.hp > 0 && !f.air && f.y > 90 && (!f.boat || afloat(f)));
   let best = { x: s.x, y: 330 - (s.front?.rise || 0) * .6 }, most = 0;
   for (const c of list) {
     const sum = list.reduce((n, f) => n + (Math.hypot(f.x - c.x, (f.y - c.y) * 1.15) < SHELL.reach * .85 ? worth(f) : 0), 0);

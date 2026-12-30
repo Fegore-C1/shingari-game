@@ -1,5 +1,5 @@
 import { atConsole, secured } from '../sim/control.js';
-import { GATE } from '../sim/siege.js';
+import { GATE } from '../sim/gate.js';
 import { sheets } from './art.js';
 import { recoil } from './motion.js';
 import { plate } from './paint.js';

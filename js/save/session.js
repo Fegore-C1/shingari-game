@@ -2,7 +2,7 @@ import { missions, unlockIndex, practiceMap } from '../data/missions.js';
 import { fitKit, supports } from '../data/supports.js';
 import { officers, presets } from '../data/units.js';
 import { createOnboarding } from './onboarding.js';
-import { loadProfile, writeProgress, purchase, record } from './progress.js';
+import { loadProfile, writeProgress, purchase, starsOf } from './progress.js';
 import { KEYS, readJson, writeText } from './storage.js';
 
 // What the player owns and has chosen. Screens read and change it here, so no
@@ -10,7 +10,7 @@ import { KEYS, readJson, writeText } from './storage.js';
 // "probe" is the test mode.
 export function createSession(storage, probe = null) {
   const profile = loadProfile(storage), { data } = profile;
-  const shut = ({ unlockAfter }) => !probe && unlockAfter !== null && !data.stars[unlockAfter];
+  const shut = ({ unlockAfter }) => !probe && unlockAfter !== null && !data.goals[unlockAfter];
   const locked = index => shut(officers[index]), withheld = index => shut(supports[index]);
   const squad = { leader: 0, mode: 1, bonus: 0, kit: [] };
   const saved = readJson(storage, KEYS.squad);
@@ -27,14 +27,16 @@ export function createSession(storage, probe = null) {
     // Result of the latest round for the feedback, not saved.
     last: null,
     get temporary() { return profile.temporary; },
-    get limit() { return probe ? missions.length - 1 : unlockIndex(data.stars); },
+    get limit() { return probe ? missions.length - 1 : unlockIndex(data.goals); },
     get mission() { return missions[session.level]; },
-    get record() { return record(data); },
-    get finished() { return !!data.stars.at(-1); },
+    get stars() { return starsOf(data); },
+    get finished() { return !!data.goals.at(-1); },
+    // The mission that is up in the campaign, in the test mode the chosen one.
+    get next() { return probe ? session.level : session.limit; },
     // A round without a score. "closed" missions cannot be started at all.
     get trial() { return practiceMap(session.level, session.limit); },
     get closed() { return session.level > session.limit && !session.trial; },
-    toCurrent() { if (!probe) session.level = session.limit; },
+    toCurrent() { session.level = session.next; },
     // Places that became free with a victory are filled up.
     get kit() { return squad.kit = fitKit(squad.kit, withheld); },
     get ranks() { return probe ? probe.ranks(session.level, data.levels) : data.levels; },
@@ -49,6 +51,6 @@ export function createSession(storage, probe = null) {
       return true;
     }
   };
-  session.level = unlockIndex(data.stars);
+  session.level = unlockIndex(data.goals);
   return session;
 }

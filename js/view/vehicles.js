@@ -179,9 +179,3 @@ export function helicopter(g,role,x,y,t,shotAt) {
 export function platform(g,x,y) {
   g.drawImage(sheets.air,1023,607,451,212,x-43,y-27,86,45);
 }
-
-export function bus(g, x, t) {
-  shadow(g,x,554,35,6);
-  g.drawImage(sheets.air,29,656,491,266,x-35,516+Math.sin(t*11)*.65,70,38);
-  light(g,x-16,520,2,Math.sin(t*8)>0?'#62faff':'#f9ffff');
-}

@@ -1,4 +1,5 @@
-import { GATE, damageGate, giveUp, lostModules, nextPhase, place, salvo } from './siege.js';
+import { GATE, damageGate } from './gate.js';
+import { giveUp, lostModules, nextPhase, place, salvo } from './siege.js';
 
 // Kurogane walks. His shield covers one side of him and follows the squad, but
 // it is slow: from the open side every shot counts. Then he plants his feet,

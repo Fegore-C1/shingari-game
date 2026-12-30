@@ -1,11 +1,17 @@
 import { clamp } from '../core/math.js';
 import { MORTAR } from '../data/supports.js';
+import { afloat, boatAt } from '../sim/boats.js';
 import { moduleAt } from '../sim/siege.js';
 
 const steering = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up' };
 
-// The key goes through the weapons and the hull of a rolling boss.
+// The key goes through the weapons and the hull of a boss, or from one
+// boat to the next.
 function nextMark(s) {
+  if (s.fleet && !s.boss) {
+    const list = s.fleet.list.filter(afloat);
+    return list[(list.indexOf(s.focus) + 1) % list.length];
+  }
   if (!s.boss?.modules) return undefined;
   const list = [...Object.keys(s.boss.modules).filter(key => !s.boss.modules[key].broken), 'hull'], at = list.indexOf(s.mark);
   return at === list.length - 1 ? s.mark : list[at + 1];
@@ -26,7 +32,7 @@ export function createInput(field, { round, send, pause }) {
     const s = round();
     if (!s || pointer !== event.pointerId) return;
     // While a shell is being aimed a tap gives the place and pulling steers. The
-    // same holds for a tap on a rolling boss.
+    // same holds for a tap on a rolling boss or a boat.
     if ((aimed || tapped) && Math.hypot(event.clientX - startX, event.clientY - startY) < 14) return;
     aimed = tapped = false;
     const box = field.getBoundingClientRect();
@@ -40,7 +46,7 @@ export function createInput(field, { round, send, pause }) {
     startX = event.clientX;
     startY = event.clientY;
     aimed = !!round().aiming;
-    tapped = !aimed && moduleAt(round(), spot(event)) !== undefined;
+    tapped = !aimed && (moduleAt(round(), spot(event)) ?? boatAt(round(), spot(event))) !== undefined;
     field.setPointerCapture(pointer);
     move(event);
   };

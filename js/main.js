@@ -10,6 +10,8 @@ import { createFeedback } from './ui/feedback.js';
 import { createCourseScreen } from './ui/course.js';
 import { createHub } from './ui/hub.js';
 import { createMap } from './ui/map.js';
+import { createRadio } from './ui/radio.js';
+import { createRegion } from './ui/region.js';
 import { createRouter } from './ui/router.js';
 import { createSquad } from './ui/squad.js';
 import { createStory } from './ui/story.js';
@@ -36,13 +38,14 @@ const screens = {}, go = createRouter(screens, refresh);
 function deploy() {
   if (session.closed) return;
   if (art.ready) go('battle');
-  else go('squad', { from: document.body.dataset.screen === 'map' ? 'map' : 'hub' });
+  else go('squad', { from: document.body.dataset.screen === 'region' ? 'region' : 'hub' });
 }
 
-const shared = { session, options, storage, go, deploy, refresh };
+const shared = { session, options, storage, radio: createRadio(), go, deploy, refresh };
 Object.assign(screens, createWorkshop(shared), {
   hub: createHub(shared),
   map: createMap(shared),
+  region: createRegion(shared),
   squad: createSquad(shared),
   course: createCourseScreen(shared),
   story: createStory(shared),
@@ -53,7 +56,7 @@ Object.assign(screens, createWorkshop(shared), {
 offline = createOffline(storage, { busy: () => document.body.dataset.screen === 'battle', changed: showOffline });
 showOffline(offline.state);
 loadArt();
-go('hub');
+go('hub', { covered: true });
 const { fresh } = session.onboarding;
 if (fresh) screens.story.prepare();
-closeTitle(options.calm, () => { if (document.body.dataset.screen === 'hub') go(fresh ? 'story' : 'hub', { intro: true }); }, fresh);
+closeTitle(options.calm, () => { if (document.body.dataset.screen === 'hub') go(fresh ? 'story' : 'hub'); }, fresh);

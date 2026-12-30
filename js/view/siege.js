@@ -1,4 +1,5 @@
-import { GATE, openModules } from '../sim/siege.js';
+import { GATE } from '../sim/gate.js';
+import { openModules } from '../sim/siege.js';
 import { bossShape } from './bosses.js';
 import { plate } from './paint.js';
 
@@ -40,21 +41,22 @@ export function createSiege(g, { rect, label }) {
       g.restore();
     }
   }
-  // One part of the barrier lights up until the shot of the gun.
+  // The place of the next shot lights up: a part of the barrier or a tower.
   function target(s) {
     const shell = s.boss.shell;
     if (!shell) return;
-    const left = Math.max(0, (shell.at - s.t) / shell.wait), y = GATE.y, half = s.control ? 48 : 62, shape = bossShape(s), from = shape?.muzzle.cannon || s.boss.modules.cannon || s.boss;
+    const { y = GATE.y, half = s.control ? 48 : 62, high = 42 } = shell, top = y + 10 - high;
+    const left = Math.max(0, (shell.at - s.t) / shell.wait), shape = bossShape(s), from = shape?.muzzle.cannon || s.boss.modules.cannon || s.boss;
     g.fillStyle = DANGER + '2e';
-    g.fillRect(shell.x - half, y - 32, 2 * half, 42);
+    g.fillRect(shell.x - half, top, 2 * half, high);
     g.fillStyle = DANGER + '4a';
-    g.fillRect(shell.x - half * (1 - left), y - 32, 2 * half * (1 - left), 42);
+    g.fillRect(shell.x - half * (1 - left), top, 2 * half * (1 - left), high);
     g.strokeStyle = DANGER;
     g.lineWidth = 2.2;
     g.beginPath();
     for (const side of [-1, 1]) {
       const x = shell.x + side * half;
-      g.moveTo(x - side * 14, y - 32); g.lineTo(x, y - 32); g.lineTo(x, y - 20);
+      g.moveTo(x - side * 14, top); g.lineTo(x, top); g.lineTo(x, top + 12);
       g.moveTo(x, y - 2); g.lineTo(x, y + 10); g.lineTo(x - side * 14, y + 10);
     }
     g.stroke();
@@ -63,7 +65,7 @@ export function createSiege(g, { rect, label }) {
     g.lineWidth = 1.6;
     g.beginPath();
     g.moveTo(from.x, from.y);
-    g.lineTo(shell.x, y - 30);
+    g.lineTo(shell.x, top + 2);
     g.stroke();
     g.setLineDash([]);
   }
@@ -111,13 +113,37 @@ export function createSiege(g, { rect, label }) {
     if (ready) g.stroke();
     g.globalAlpha = 1;
   }
+  // A ship shows on the quay from where shots count: the lane in front of its bow
+  // or the side without a shield.
+  function lane(s, b) {
+    const { margin, both, side, ready } = b.screen, top = s.mission.boats.edge + 14, bottom = 556;
+    const [left, right] = both ? [b.x - margin, b.x + margin] : side > 0 ? [58, b.x - margin] : [b.x + margin, 392];
+    const here = s.x >= left && s.x <= right, middle = (left + right) / 2, turning = s.t < ready;
+    g.fillStyle = OWN + (here || turning ? '12' : '1f');
+    g.fillRect(left, top, right - left, bottom - top);
+    g.strokeStyle = OWN;
+    g.globalAlpha = here || turning ? .5 : .9;
+    g.lineWidth = 2;
+    g.setLineDash([10, 8]);
+    g.lineDashOffset = s.t * 26;
+    g.beginPath();
+    for (const x of [left, right]) { g.moveTo(x, bottom); g.lineTo(x, top); }
+    g.stroke();
+    g.setLineDash([]);
+    g.globalAlpha = 1;
+    if (here && !turning) return;
+    plate(g, middle - 31, top + 8, 62, 20, 5);
+    g.fillStyle = '#081321e0';
+    g.fill();
+    label(middle, top + 22, turning ? 'DREHT' : 'OFFEN', OWN, 11.5);
+  }
   return {
     barrier,
     above(s) {
       if (s.boss.hp <= 0) return;
       target(s);
       for (const m of openModules(s.boss)) weapon(s, m);
-      if (s.boss.screen?.up) flank(s, s.boss);
+      if (s.boss.screen?.up) (s.fleet ? lane : flank)(s, s.boss);
     }
   };
 }

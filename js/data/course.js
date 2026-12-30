@@ -10,7 +10,6 @@ export const course = {
   goal: 'course',
   limit: Infinity,
   map: 'art/maps/checkpoint.webp',
-  point: [82, 74],   // on the mission table, before mission 01
   origin: 226, spawnY: 150, lane: 226, flankWidth: 96, waveInterval: 9,
   cover: [[188, 266, 306], [74, 128, 262], [326, 380, 262]],
   barriers: [0, 1, 2], posts: [[60, 236, 74], [390, 236, 74]],
@@ -73,7 +72,7 @@ export const lessons = [{
   more: 'Der Balken unter jedem Soldaten zeigt seine Lebenspunkte, oben steht der Wert für alle.',
   tasks: ['Sanitäter antippen', 'Der Trupp kommt zu Fuß von hinten', 'Er versorgt zuerst die am schwersten Verletzten'], focus: ['medic'],
   help: 'Tippe unten auf „Sanitäter“', praise: 'Truppe versorgt',
-  about: 'Drei Sanitäter kommen zu Fuß, folgen der Truppe 15 Sekunden lang und versorgen zuerst die am schwersten Verletzten. Konvoi und Sperre setzen sie auch instand. Sie können selbst getroffen werden, Gefallene holen sie nicht zurück.'
+  about: 'Drei Sanitäter kommen zu Fuß, folgen der Truppe 15 Sekunden lang und versorgen zuerst die am schwersten Verletzten. Eine beschädigte Sperre setzen sie auch instand. Sie können selbst getroffen werden, Gefallene holen sie nicht zurück.'
 }, {
   id: 'skill', title: 'Kommandant', opens: ['skill'], kit: [3, 0],
   words: 'Jeder Kommandant hat eine eigene Fähigkeit, einmal je Einsatz. Setz deine ein.',

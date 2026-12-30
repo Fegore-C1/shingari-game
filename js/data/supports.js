@@ -25,11 +25,15 @@ export function fitKit(wanted, locked = () => false) {
 export const tasks = {
   kills: { text: n => n + ' Gegner besiegen', value: s => s.kills },
   relay: { text: n => n + '. Relais starten', value: s => s.relays },
-  road: { text: () => 'Hinterhalt räumen', value: s => Number(s.finale.from !== null && !s.convoy.halted) },
+  road: { text: () => 'Hinterhalt räumen', value: s => Number(s.finale.from !== null && !s.finale.halted) },
   battery: { text: () => 'Flugabwehr 1 zerstören', value: s => s.front.batteries.filter(b => b?.hp <= 0).length },
   radio: { text: n => 'Funkposten ' + 'AB'[n - 1] + ' besetzen', value: s => s.front.captured },
+  boats: { text: n => n + ' Boote vor der Landung versenken', value: s => s.fleet.early },
+  barge: { text: n => n > 1 ? n + ' schwere Boote versenken' : 'Ein schweres Boot versenken', value: s => s.fleet.down.barge },
+  escort: { text: n => n > 1 ? n + ' Begleitboote versenken' : 'Ein Begleitboot versenken', value: s => s.fleet.down.gunboat },
   elite: { text: () => 'Elite ausschalten', value: s => s.elites },
   tank: { text: () => 'Panzer zerstören', value: s => s.tanks },
   module: { text: () => 'Werfer oder Kanone ausschalten', value: s => s.broken },
-  joint: { text: () => 'Schildgelenk ausschalten', value: s => s.broken }
+  joint: { text: () => 'Schildgelenk ausschalten', value: s => s.broken },
+  shield: { text: () => 'Schild abschießen', value: s => Number(!!s.boss.modules.shield.felled) }
 };

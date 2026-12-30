@@ -120,7 +120,7 @@ export function createSquad({ session, go, deploy }) {
   return {
     section: 'squad',
     title: 'Formation',
-    enter({ from = 'map' } = {}) {
+    enter({ from = 'region' } = {}) {
       back = from;
       mission();
       command(squad.leader);

@@ -17,7 +17,17 @@ const files = {
   kuroLegRight: ['art/kuro-leg-right.webp', 1],
   kuroCannon: ['art/kuro-cannon.webp', 1],
   kuroShield: ['art/kuro-shield.webp', 1],
-  ownTank: ['art/own-tank.webp', 1]
+  kaikenHull: ['art/kaiken-hull.webp', 1],
+  kaikenRamp: ['art/kaiken-ramp.webp', 1],
+  kaikenGun: ['art/kaiken-gun.webp', 1],
+  kaikenShield: ['art/kaiken-shield.webp', 1],
+  ownTank: ['art/own-tank.webp', 1],
+  boatCraft: ['art/boat-light.webp', 1],
+  boatBarge: ['art/boat-heavy.webp', 1],
+  boatGun: ['art/boat-escort.webp', 1],
+  pump: ['art/pump.webp', 1],
+  beacon: ['art/beacon.webp', 1],
+  ferry: ['art/ferry.webp', 1]
 };
 const required = ['squad', 'armor', 'air'];
 

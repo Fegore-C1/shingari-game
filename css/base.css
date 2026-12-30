@@ -1,11 +1,40 @@
-/* Shared by menus and battle: colours, type, buttons. */
+/* Shared by menus and battle: colours, type, surfaces, buttons.
+   Amber is for the main action, the chosen thing and resources, cyan for what can
+   be used, red only for danger. */
 @font-face { font-family:"Chakra Petch"; font-weight:500; font-display:swap; src:url(../fonts/chakra-petch-latin-500-normal.woff2) format("woff2") }
 @font-face { font-family:"Chakra Petch"; font-weight:700; font-display:swap; src:url(../fonts/chakra-petch-latin-700-normal.woff2) format("woff2") }
 :root {
-  color-scheme:dark; --bg:#070c14; --panel:#081522e8; --line:#6f96ad59; --muted:#a9bccd; --text:#f6f1e8; --a:#ffa64d; --c:#5ff0e6;
+  color-scheme:dark; --bg:#09141b; --panel:#132630; --line:#38535b; --muted:#a3b7bb; --text:#e6e9e4; --a:#e4a759; --c:#73d5d5; --bad:#c34861; --glow:#f6d6a0;
   --font:"Chakra Petch","Arial Narrow",Arial,sans-serif; --code:ui-monospace,"SFMono-Regular",Consolas,monospace;
   --top:calc(52px + env(safe-area-inset-top)); --low:max(12px,env(safe-area-inset-bottom))
 }
+/* Surfaces with cut corners: one drawing each, fill and outline together. Corners of
+   16 pixels keep their shape, the rest stretches. "border-image: var(--s-key) 16 fill/16px".
+   key: button, chosen: thick outline and a filled corner, go: main action, glass: on maps. */
+:root {
+  --s-panel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%2318303b'/%3E%3Cstop offset='1' stop-color='%230e1e27'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='url(%23g)' fill-opacity='0.92' stroke='%2338535b' stroke-width='1'/%3E%3C/svg%3E");
+  --s-key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%231a3541'/%3E%3Cstop offset='1' stop-color='%2311242e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='url(%23g)' fill-opacity='0.95' stroke='%23456870' stroke-width='1'/%3E%3C/svg%3E");
+  --s-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23142027'/%3E%3Cstop offset='1' stop-color='%23101a20'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='url(%23g)' fill-opacity='0.9' stroke='%232c4047' stroke-width='1'/%3E%3C/svg%3E");
+  --s-chosen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%2333291c'/%3E%3Cstop offset='1' stop-color='%231c1d1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='8,1 56,1 63,8 63,56 56,63 8,63 1,56 1,8' fill='url(%23g)' fill-opacity='0.95' stroke='%23e4a759' stroke-width='2'/%3E%3Cpath d='M63 44V56L56 63H44z' fill='%23e4a759'/%3E%3C/svg%3E");
+  --s-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%2354401f'/%3E%3Cstop offset='1' stop-color='%232b2117'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='8,1 56,1 63,8 63,56 56,63 8,63 1,56 1,8' fill='url(%23g)' fill-opacity='0.97' stroke='%23e4a759' stroke-width='2'/%3E%3C/svg%3E");
+  --s-line:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='none' stroke='%2338535b' stroke-width='1'/%3E%3C/svg%3E");
+  --s-glass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%230c1c25'/%3E%3Cstop offset='1' stop-color='%230a171f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='url(%23g)' fill-opacity='0.8' stroke='%2373d5d5' stroke-width='1'/%3E%3C/svg%3E");
+  --s-amber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%232c2317'/%3E%3Cstop offset='1' stop-color='%2314181a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='8,1 56,1 63,8 63,56 56,63 8,63 1,56 1,8' fill='url(%23g)' fill-opacity='0.86' stroke='%23e4a759' stroke-width='2'/%3E%3C/svg%3E");
+  --s-calm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%230c1c25'/%3E%3Cstop offset='1' stop-color='%230a171f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='7.5,.5 56.5,.5 63.5,7.5 63.5,56.5 56.5,63.5 7.5,63.5 .5,56.5 .5,7.5' fill='url(%23g)' fill-opacity='0.72' stroke='%235d7a82' stroke-width='1'/%3E%3C/svg%3E");
+}
+/* Line icons in front of a word: data-icon on the button. */
+[data-icon=back] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4m6-6-6 6 6 6'/%3E%3C/svg%3E") }
+[data-icon=home] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-6h4v6'/%3E%3C/svg%3E") }
+[data-icon=next] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6l6 6-6 6M12 6l6 6-6 6'/%3E%3C/svg%3E") }
+[data-icon=deploy] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 5l11 7-11 7z'/%3E%3C/svg%3E") }
+[data-icon=squad] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11M3 19c0-3.4 2.5-5.4 6-5.4s6 2 6 5.4M15.5 5a3 3 0 0 1 0 5.8M17.5 14c2.3.6 3.5 2.3 3.5 5'/%3E%3C/svg%3E") }
+[data-icon=dojo] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5 2.5 9.5 12 14l9.5-4.5zM6.5 11.8V16c1.4 1.4 3.2 2.1 5.5 2.1s4.1-.7 5.5-2.1v-4.2M21.5 9.5V15'/%3E%3C/svg%3E") }
+[data-icon=lab] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 7.8l9 4.8 9-4.8zM3 12.2l9 4.8 9-4.8M3 16.4l9 4.8 9-4.8'/%3E%3C/svg%3E") }
+[data-icon=center] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M10.6 3h2.8l.5 2.6 1.9.8 2.2-1.5 2 2-1.5 2.2.8 1.9 2.6.5v2.8l-2.6.5-.8 1.9 1.5 2.2-2 2-2.2-1.5-1.9.8-.5 2.6h-2.8l-.5-2.6-1.9-.8-2.2 1.5-2-2 1.5-2.2-.8-1.9L3 13.4v-2.8l2.6-.5.8-1.9-1.5-2.2 2-2 2.2 1.5 1.9-.8z'/%3E%3C/svg%3E") }
+[data-icon=feedback] { --icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01'/%3E%3C/svg%3E") }
+:root { --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") }
+[data-icon] { display:flex; align-items:center; justify-content:center; gap:10px }
+[data-icon]::before { content:""; flex:none; width:21px; height:21px; background:currentColor; -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat }
 * { box-sizing:border-box }
 [hidden],p:empty { display:none!important }
 html,body { height:100%; margin:0; overflow:hidden; overscroll-behavior:none }
@@ -16,25 +45,24 @@ sub { display:block; vertical-align:baseline; font-size:12px; line-height:1.3 }
 small { font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--a) }
 .unseen { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden }
 button,.button {
-  display:block; min-height:48px; padding:8px 14px; color:inherit; background:#0c2231e6; border:1px solid var(--line); border-radius:0;
+  display:block; min-height:48px; padding:8px 14px; color:var(--text); background:none; border:1px solid transparent; border-radius:0; border-image:var(--s-key) 16 fill/16px;
   font:700 15px/1.2 var(--font); text-align:center; text-decoration:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent
 }
-button:disabled { cursor:default; color:#8b9cac }
-button:active:not(:disabled) { filter:brightness(.82) }
-button:focus-visible,a:focus-visible,input:focus-visible,#loadFile:focus-visible+.button { outline:solid 2px var(--c); outline-offset:3px }
-@media(hover:hover) { button:hover:not(:disabled) { filter:brightness(1.15) } }
-.go { color:#15100a; background:linear-gradient(90deg,#ffb866,#ff8f38); border:0; font-size:18px }
-.go:disabled { background:#233445 }
-.go sub { font-weight:500 }
+button:disabled { cursor:default; color:#82959a; border-image-source:var(--s-off) }
+button:active:not(:disabled) { filter:brightness(.8) }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,#loadFile:focus-visible+.button { outline:solid 2px var(--c); outline-offset:3px }
+@media(hover:hover) { button:hover:not(:disabled) { filter:brightness(1.18) } button:active:not(:disabled) { filter:brightness(.8) } }
+.go { color:var(--glow); border-image-source:var(--s-go); font-size:18px }
+.go sub { font-weight:500; color:#d9c39c }
 a { color:var(--c) }
-.quiet { background:none; border-color:transparent; color:var(--muted); font-weight:500; text-decoration:underline; text-underline-offset:3px }
-[aria-pressed=true] { background:#16374a; border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c) }
+.quiet { border-image:none; color:var(--muted); font-weight:500; text-decoration:underline; text-underline-offset:3px }
+[aria-pressed=true] { color:#fff3dd; border-image-source:var(--s-chosen) }
 svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round }
 .row,.pair { display:flex; gap:8px }
 .row>*,.pair>* { flex:1; min-width:0 }
 /* What the introduction is about right now. The light sits on the real control. */
 [data-focus] { animation:focus 1.1s ease-in-out infinite alternate }
-@keyframes focus { from { box-shadow:0 0 0 2px var(--a),0 0 6px 2px #ffa64d59 } to { box-shadow:0 0 0 3px #fff3e2,0 0 20px 7px #ffa64dd9 } }
-.calm [data-focus] { box-shadow:0 0 0 3px var(--a),0 0 16px 4px #ffa64da6!important }
+@keyframes focus { from { box-shadow:0 0 0 2px var(--a),0 0 6px 2px #e4a75959 } to { box-shadow:0 0 0 3px #fff3e2,0 0 20px 7px #e4a759d9 } }
+.calm [data-focus] { box-shadow:0 0 0 3px var(--a),0 0 16px 4px #e4a759a6!important }
 /* The setting "Weniger Bewegung" and the wish of the system stop all of it. */
 .calm *,.calm *::before,.calm *::after { animation:none!important; transition:none!important }

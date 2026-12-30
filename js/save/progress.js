@@ -5,7 +5,6 @@ import { timeLimit } from '../data/rules.js';
 import { KEYS } from './storage.js';
 
 const valid = n => Number.isSafeInteger(n) && n >= 0;
-const integer = n => valid(n) ? n : 0;
 
 function vector(values, size, max) {
   return Array.from({
@@ -16,32 +15,17 @@ function vector(values, size, max) {
   });
 }
 
+// levels: training and research. goals: reached star goals of each mission as bits
+// 1, 2, 4, the first one is the victory. best: best scores.
 export function readProgress(storage) {
-  const raw = storage.getItem(KEYS.progress);
-  const data = raw === null ? {
-    cr: integer(Number(storage.getItem('fcCredits'))),
-    tp: 1,
-    levels: []
-  } : JSON.parse(raw);
-  if (!data || !valid(data.cr) || !valid(data.tp) || !Array.isArray(data.levels) || data.levels.some(v => !valid(v) || v > 4) || data.levels.length > catalog.length) throw new Error('Invalid progress');
-  const scores = vector(data.scores, missions.length, Number.MAX_SAFE_INTEGER);
-  scores[0] = Math.max(scores[0], integer(Number(storage.getItem('fcBest'))));
-  const stars = vector(data.stars, missions.length, 3);
+  const data = JSON.parse(storage.getItem(KEYS.progress)) ?? { cr: 0, tp: 1, levels: [] };
+  if (!valid(data.cr) || !valid(data.tp) || !Array.isArray(data.levels) || data.levels.some(v => !valid(v) || v > 4) || data.levels.length > catalog.length) throw new Error('Invalid progress');
   return {
     cr: data.cr,
     tp: data.tp,
     levels: vector(data.levels, catalog.length, 4),
-    // Both come from the rules of earlier versions and are kept as they are.
-    // "stars" still opens missions and commanders, 0 means not won yet.
-    stars,
-    scores,
-    // Reached star goals as bits 1, 2, 4. Every victory counts as the first one,
-    // also those from before these goals existed.
-    goals: vector(data.goals, missions.length, 7).map((bits, i) => bits | Number(stars[i] > 0)),
-    // Best scores. The boss fights are longer than the ones before them, so their
-    // scores started anew in "boss". The older ones stay in "best".
-    best: vector(data.best, missions.length, Number.MAX_SAFE_INTEGER),
-    boss: vector(data.boss, missions.length, Number.MAX_SAFE_INTEGER)
+    goals: vector(data.goals, missions.length, 7),
+    best: vector(data.best, missions.length, Number.MAX_SAFE_INTEGER)
   };
 }
 
@@ -60,9 +44,8 @@ export function loadProfile(storage) {
 }
 
 const count = bits => (bits & 1) + (bits >> 1 & 1) + (bits >> 2);
-const scoresOf = (profile, level) => missions[level].siege ? profile.boss : profile.best;
-// Stars and best scores as every screen shows them.
-export const record = profile => ({ stars: profile.goals.map(count), scores: profile.best.map((_, i) => scoresOf(profile, i)[i]) });
+// Stars of every mission. None means that it is still to be won.
+export const starsOf = profile => profile.goals.map(count);
 
 export function report(s) {
   if (!s.result) throw new Error('Battle not finished');
@@ -89,20 +72,18 @@ export function settle(profile, s) {
   if (s.practice) return s.settled = { practice: true };
   const result = report(s);
   const i = s.level;
-  const first = result.stars > 0 && !profile.stars[i];
+  const before = profile.goals[i], first = result.stars > 0 && !before;
   profile.cr += result.reward;
   profile.tp += result.points;
-  const scores = scoresOf(profile, i), before = profile.goals[i];
-  scores[i] = Math.max(scores[i], result.score);
+  profile.best[i] = Math.max(profile.best[i], result.score);
   profile.goals[i] |= result.goals;
-  if (result.stars) profile.stars[i] ||= 1;
   return s.settled = {
     ...result,
     first,
     // Goals reached for the first time and all of them so far.
     fresh: result.goals & ~before,
     reached: profile.goals[i],
-    best: scores[i]
+    best: profile.best[i]
   };
 }
 const credits = [60, 100, 150, 210],

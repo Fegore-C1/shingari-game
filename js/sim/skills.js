@@ -33,7 +33,7 @@ export function useSkill(s, tell) {
   return true;
 }
 
-const light = f => !f.boss && !f.station && !f.tank && !f.elite && f.k !== 2;
+const light = f => !f.boss && !f.station && !f.tank && !f.boat && !f.elite && f.k !== 2;
 export function updateSkill(s) {
   // The drone marks whoever is in sight, also those who arrive later.
   if (running(s, SCOUT) && s.t > s.skill.at + skills[SCOUT].delay) for (const f of s.foes) f.marked = s.skill.until;

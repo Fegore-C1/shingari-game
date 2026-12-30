@@ -5,7 +5,7 @@ import { light } from './vehicles.js';
 // Kurogane as a puppet: body, two legs and two arms are pictures of their own.
 // Places are pixels of the whole model, which is SIZE large. tools/bilder.py cuts
 // the parts and prints their places.
-export const SIZE = [560, 617];
+const SIZE = [560, 617];
 const parts = {
   legLeft: { sheet: 'kuroLegLeft', at: [65, 193], pivot: [172, 236], foot: [118, 512] },
   legRight: { sheet: 'kuroLegRight', at: [287, 234], pivot: [340, 262], foot: [396, 606] },
@@ -16,7 +16,6 @@ const parts = {
 // The shoulder plate hides the joint of the shield arm. Outline in the picture
 // of the body.
 const PLATE = [[274, 92], [312, 82], [364, 90], [396, 150], [394, 196], [372, 230], [330, 206], [290, 168], [270, 160]];
-export const sheetsOfStrider = Object.values(parts).map(part => part.sheet);
 // Angles of the shield arm: hanging, in front of his left and his right side.
 const REST = -.06, OVER = { 1: .3, '-1': 1.12 };
 const ease = u => u * u * (3 - 2 * u), clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -25,7 +24,7 @@ const spin = ([x, y], [px, py], a) => [px + (x - px) * Math.cos(a) - (y - py) * 
 // How he stands now. Arms swing after their goal, feet stay where they landed.
 // One state per round, advanced once for each moment that is drawn.
 const poses = new WeakMap();
-export function poseOf(s, unit) {
+function poseOf(s, unit) {
   const b = s.boss;
   let p = poses.get(b);
   if (!p) poses.set(b, p = { t: s.t, shield: REST, cannon: 0, plant: [b.foot, b.foot], fell: null });
@@ -52,7 +51,8 @@ export function poseOf(s, unit) {
   return p;
 }
 // End of the barrel in the pixels of the model.
-export const muzzleOf = p => spin(parts.cannon.muzzle, parts.cannon.pivot, p.cannon);
+const muzzleOf = p => spin(parts.cannon.muzzle, parts.cannon.pivot, p.cannon);
+export const striderPuppet = { size: SIZE, sheets: Object.values(parts).map(part => part.sheet), pose: poseOf, ends: p => ({ cannon: muzzleOf(p) }) };
 const shieldOf = p => spin(parts.shield.middle, parts.shield.pivot, p.shield);
 
 export function createStrider(g, worn) {

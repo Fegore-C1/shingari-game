@@ -1,4 +1,5 @@
 import { clamp } from '../core/math.js';
+import { standing } from './assets.js';
 
 // The medical squad. Three medics walk up from behind,
 // follow the squad, treat whoever needs it most and leave in order. They can be
@@ -10,7 +11,7 @@ export const MEDICS = Object.freeze({
   walk: 118, run: 330,
   beat: .5,          // one step of a treatment
   heal: 5,           // health per step, grows with the training of the patient
-  repair: .018,      // share of convoy or barrier per step, one medic at a time
+  repair: .018,      // share of the barrier per step, one medic at a time
   urgent: .2,        // and how much sooner he goes there than to a soldier
   well: .985         // nobody is treated above this share
 });
@@ -30,11 +31,11 @@ export function callMedics(s, health) {
   };
 }
 
-// Convoy and barrier are looked after like a patient.
+// Barrier and things on the quay are looked after like a patient, the worst first.
 function structure(s) {
-  const c = s.convoy || s.gate;
-  if (!c || c.hp <= 0) return null;
-  return { thing: c, share: c.hp / c.full, x: s.convoy ? s.wagon : clamp(s.x, 70, 380), y: s.convoy ? 548 : 540, wide: s.convoy ? 30 : 0 };
+  const { gate } = s, a = s.assets && standing(s).sort((a, b) => a.hp / a.full - b.hp / b.full)[0];
+  if (a) return { thing: a, share: a.hp / a.full, x: a.x, y: a.y + 16 };
+  return gate?.hp > 0 ? { thing: gate, share: gate.hp / gate.full, x: clamp(s.x, 70, 380), y: 540 } : null;
 }
 const share = p => p.thing ? p.thing.hp / p.thing.full : p.hp / p.maxHp;
 const open = (s, p) => p && share(p) < MEDICS.well && (p.thing ? p.thing.hp > 0 : p.hp > 0 && s.army.includes(p));
@@ -50,7 +51,7 @@ function choose(s, m, list) {
   return from.sort((a, b) => need(a) - need(b) || Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0] || null;
 }
 function beside(s, m, p) {
-  if (p.thing) return { x: p.x + (m.side || 1) * p.wide, y: p.y };
+  if (p.thing) return p;
   if (p.k === 2) return { x: p.x + 38 * m.side, y: p.y + (m.side ? 12 : 26) };
   return { x: p.x + 15 * (m.side || 1), y: p.y + 7 };
 }
@@ -104,7 +105,7 @@ export function updateMedics(s, dt, growth) {
     }
     m.beat -= dt;
     if (!open(s, m.patient) || m.beat <= 0 && !m.near) m.patient = choose(s, m, list);
-    // Places move along with convoy and squad.
+    // Places move along with the squad.
     if (m.patient?.thing) m.patient = structure(s);
     const p = m.patient;
     m.near = go(m, p ? beside(s, m, p) : slot(m), MEDICS.run, dt) < 9;

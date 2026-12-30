@@ -7,6 +7,7 @@ import { MORTAR } from '../data/supports.js';
 import { skills } from '../data/skills.js';
 import { officers } from '../data/units.js';
 import { settle } from '../save/progress.js';
+import { overrun } from '../sim/assets.js';
 import { createBattle } from '../sim/battle.js';
 import { objective } from '../sim/objectives.js';
 import { mapReady, showGround } from '../view/ground.js';
@@ -146,7 +147,7 @@ export function createBattleScreen({ session, go }) {
     if (lent) return graduate();
     const { s } = round, result = settle(session.data, s);
     if (!s.practice) session.save();
-    session.last = { level: s.level, result: s.result, t: s.t, kills: s.kills, loss: s.loss, leader: session.squad.leader, mode: session.squad.mode, kit: round.s.order, stars: result.stars || 0, convoy: s.convoy?.hp <= 0, gate: s.gate?.hp <= 0 && outcome(s) };
+    session.last = { level: s.level, result: s.result, t: s.t, kills: s.kills, loss: s.loss, leader: session.squad.leader, mode: session.squad.mode, kit: round.s.order, stars: result.stars || 0, gate: overrun(s) && outcome(s) };
     curtain(s, () => show(result));
   }
   // The introduction leaves nothing behind but the note that it was played.
@@ -173,8 +174,9 @@ export function createBattleScreen({ session, go }) {
   function curtain(s, done) {
     banner.replaceChildren(make('b', { textContent: s.result === 'win' ? 'Auftrag erfüllt' : outcome(s) }), make('span', { textContent: objective(s) }));
     banner.dataset.result = s.result;
-    // The fall of a machine is worth a look of its own before the words cover it.
-    const watch = s.result !== 'win' || !s.gate ? 0 : s.boss.screen ? 2600 : 1500;
+    // The fall of a machine and the ferry that casts off are worth a look of their
+    // own before the words cover them.
+    const watch = s.result !== 'win' ? 0 : s.mission.goal === 'ferry' ? 1900 : !s.boss ? 0 : s.fleet ? 1100 : s.boss.screen ? 2600 : 1500;
     banner.hidden = !!watch;
     s.bullets.length = 0;
     let from = null, last = 0, closed = false;
@@ -206,7 +208,7 @@ export function createBattleScreen({ session, go }) {
       session.level = Math.min(session.level + 1, missions.length - 1);
       go('squad');
     },
-    map: () => go('map'),
+    map: () => go('region'),
     squad: () => go('squad'),
     hub: () => lent ? leaveCourse(() => go('hub')) : go('hub'),
     campaign: () => leaveCourse(() => go('battle')),

@@ -1,14 +1,15 @@
 import { sheets } from './art.js';
 import { recoil } from './motion.js';
-import { SIZE, createStrider, muzzleOf, poseOf, sheetsOfStrider } from './strider.js';
+import { createCruiser, cruiserPuppet } from './cruiser.js';
+import { createStrider, striderPuppet } from './strider.js';
 import { light } from './vehicles.js';
 
 // Painted bosses, named by "look" in missions.js. Places are shares of
 // the picture, foot is the lowest point on the field, shade the height of the
 // shadow above it and its thickness. needs: pictures without which a plain
 // gun stands in. The weapons of Eisen-Oni are pictures of their own: box is
-// their place, pivot and muzzle the ends of the barrel, all in pixels. How
-// Kurogane is put together is in strider.js.
+// their place, pivot and muzzle the ends of the barrel, all in pixels. A puppet
+// has moving parts, see strider.js (Kurogane) and cruiser.js (Kaiken).
 const looks = {
   oni: {
     needs: ['oni', 'oniLauncher', 'oniCannon'], size: [440, 521],
@@ -25,11 +26,20 @@ const looks = {
     ]
   },
   kuro: {
-    needs: sheetsOfStrider, size: SIZE,
+    puppet: striderPuppet, needs: striderPuppet.sheets, size: striderPuppet.size,
     width: 240, vent: [.5625, .306], eyes: [.508, .159], shade: [36, 32], dark: .46, muzzles: { cannon: [.05, .61] },
     wear: [
       { burns: [[152, 176, 46], [52, 96, 40]], cracks: [[128, 150, 150, 168, 142, 186, 164, 204], [330, 104, 318, 130, 334, 150], [40, 74, 58, 92, 50, 112]] },
       { burns: [[268, 44, 30], [330, 130, 52], [196, 246, 38], [118, 118, 34]], cracks: [[206, 150, 226, 172, 214, 196, 238, 214], [300, 150, 322, 170, 312, 190], [90, 60, 104, 84, 96, 108, 116, 128]] }
+    ]
+  },
+  // The lowest point is the tip of the bows.
+  kaiken: {
+    puppet: cruiserPuppet, needs: cruiserPuppet.sheets, size: cruiserPuppet.size,
+    width: 300, vent: [.5, .07], eyes: [.5, .63],
+    wear: [
+      { burns: [[330, 300, 54], [120, 520, 46], [206, 96, 38]], cracks: [[300, 262, 326, 286, 312, 310, 340, 336], [92, 486, 116, 512, 100, 540, 124, 566], [196, 74, 214, 98, 202, 120]] },
+      { burns: [[220, 398, 60], [430, 560, 50], [330, 60, 44], [110, 640, 34]], cracks: [[190, 360, 216, 388, 204, 414, 238, 440, 226, 464], [410, 520, 438, 552, 420, 580, 446, 612], [316, 30, 336, 58, 322, 86], [96, 610, 118, 636, 104, 662]] }
     ]
   }
 };
@@ -44,8 +54,8 @@ export function bossShape(s) {
   const { scale, foot } = b, width = look.width * scale, height = width * look.size[1] / look.size[0];
   const left = b.x - width / 2, top = foot - height;
   const place = ([x, y]) => ({ x: left + x * width, y: top + y * height });
-  const pose = b.screen ? poseOf(s, width / SIZE[0]) : null;
-  const ends = pose ? { cannon: muzzleOf(pose).map((v, i) => v / SIZE[i]) } : look.muzzles;
+  const pose = look.puppet ? look.puppet.pose(s, width / look.size[0]) : null;
+  const ends = pose ? Object.fromEntries(Object.entries(look.puppet.ends(pose)).map(([key, at]) => [key, at.map((v, i) => v / look.size[i])])) : look.muzzles;
   const muzzle = Object.fromEntries(Object.entries(ends).map(([key, at]) => [key, place(at)]));
   return { look, pose, image: sheets[look.needs[0]], scale, foot, width, height, left, top, middle: top + height * .52, muzzle, muzzles: Object.values(muzzle), vent: place(look.vent), eyes: place(look.eyes) };
 }
@@ -85,7 +95,8 @@ function hull(look, image, phase) {
 }
 
 export function createBosses(g) {
-  const strider = createStrider(g, (image, phase) => hull(looks.kuro, image, phase));
+  const worn = name => (image, phase) => hull(looks[name], image, phase);
+  const puppets = { kuro: createStrider(g, worn('kuro')), kaiken: createCruiser(g, worn('kaiken')) };
   let round = null, fell = null;
   // Links of the tracks run while the machine rolls.
   function tracks(s, look, k) {
@@ -171,8 +182,8 @@ export function createBosses(g) {
   return function draw(s, shape) {
     if (round !== s) [round, fell] = [s, null];
     if (shape.pose) {
-      ground(shape, s.boss.x);
-      strider(s, shape);
+      if (shape.look.shade) ground(shape, s.boss.x);
+      puppets[s.mission.look](s, shape);
       if (s.boss.hp > 0) weapons(s, shape);
       return;
     }
