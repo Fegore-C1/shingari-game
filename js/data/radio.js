@@ -25,7 +25,7 @@ export const calls = [{
   before: ['Ohne die Relais am Wolkenkai fliegen die Fähren blind.', 'Der Gegner verteidigt den Kai mit Schilden und schwerer Panzerung.'],
   after: 'Vier Lichter sind an. Die erste Fähre dreht ein.'
 }, {
-  before: ['In den Schutzräumen ist der Strom ausgefallen. Die Aufzüge stehen, unten warten Menschen.', 'Drei Relais müssen wieder anlaufen. Der Gegner rückt mit Schilden vor.'],
+  before: ['In den Schutzräumen ist der Strom ausgefallen. Die Aufzüge stehen, unten warten Menschen.', 'Fünf Relais müssen wieder anlaufen. Der Gegner rückt mit Schilden vor.'],
   after: 'Die Aufzüge fahren wieder. In den Schutzräumen brennt Licht.'
 }, {
   before: ['Das Krankenhaus ist geräumt. Patienten und Pfleger gehen zu Fuß durch den Güterbahnhof.', 'Zwischen Halle und Gleisen gibt es nur einen Weg. Haltet ihn frei.'],

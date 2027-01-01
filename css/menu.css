@@ -148,6 +148,13 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 #forces { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:5px }
 #forces li { padding:4px 8px; background:#0b1920cc; border:1px solid var(--line); font-size:13px; font-weight:700; white-space:nowrap }
 #forces i { margin-left:6px; font:10px/1 Arial; letter-spacing:1px; color:var(--a) }
+#forces em { margin-left:7px; padding-left:7px; border-left:1px solid var(--line); font-style:normal; font-weight:500; color:var(--c) }
+/* Numbers of the campaign so far. */
+#record .facts { display:grid; grid-template-columns:repeat(4,1fr); gap:6px } #record .facts div { padding:8px 2px; background:#0b1920cc; border:1px solid var(--line); text-align:center; font-size:11.5px; color:var(--muted) } #record .facts b { display:block; font-size:17px; color:var(--text); white-space:nowrap }
+#recordMissions { list-style:none; margin:0; padding:0; font-size:13px; color:#b4c4c6 } #recordMissions li { padding:6px 0; border-bottom:1px solid var(--line) } #recordMissions b { display:block; color:var(--text) }
+.view details summary { cursor:pointer; min-height:34px; align-content:center; color:var(--c); font-size:13px; font-weight:700 }
+#matchup table { width:100%; border-collapse:collapse; font-size:12.5px; background:#0b1920cc } #matchup :is(th,td) { padding:5px 4px; border-bottom:1px solid var(--line); text-align:right; font-weight:500; color:#b4c4c6 }
+#matchup tbody th { text-align:left; color:var(--text) } #matchup .best { color:var(--c); font-weight:700 } #matchup .low { color:#8b9a9d }
 
 /* Rooms: a painting with its windows above, the cards on its floor. Only the ground
    of the cards lets it through. */
@@ -177,6 +184,7 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 .headshot { display:block; aspect-ratio:1; margin:0 -1px 6px; overflow:hidden; clip-path:polygon(7px 1px,calc(100% - 7px) 1px,calc(100% - 1px) 7px,calc(100% - 1px) 100%,1px 100%,1px 7px) } .headshot img { display:block; width:100%; height:auto }
 .heads :is(:disabled,[data-need]:not([data-need=""])) img { filter:saturate(.35) brightness(.62) }
 .heads [data-need]:not([data-need=""])::after,#kit [data-need]:not([data-need=""])::after { content:"nach Mission " attr(data-need); position:absolute; inset:0 0 auto; padding:3px 0; font-size:10.5px; background:#081219d9; color:#d5dedd }
+.units button { padding-top:17px } .units em { position:absolute; z-index:1; inset:0 0 auto; padding:3px 0; font-size:11px; font-style:normal; font-weight:700; color:#06161c; background:var(--c) } .units em[hidden] { display:none }
 .units canvas { display:block; width:min(100%,104px); margin:2px auto 0 } .units b { display:block; min-height:2.4em } .units sub { color:var(--muted); font-size:11px; font-weight:500; margin-top:3px }
 .block { display:grid; gap:9px } .block[hidden] { display:none }
 #kit button { display:flex; flex-direction:column; align-items:center; padding-top:9px } #kit svg { display:block; width:26px; height:26px; margin:0 auto 4px; color:var(--c) } #kit b { display:block } #kit sub { font-size:11px; font-weight:500; color:var(--muted); margin-top:3px }

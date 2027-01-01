@@ -1,10 +1,10 @@
 import { $, text, make, choice, percent, seconds, twoDigits } from '../core/dom.js';
-import { intel, strengths, novelties } from '../data/forces.js';
+import { answer, bane, change, intel, strengths, novelties } from '../data/forces.js';
 import { pictures, portrait } from '../data/pictures.js';
 import { describe, skills } from '../data/skills.js';
 import { choices, supports, tasks, KIT_SIZE } from '../data/supports.js';
 import { goalText } from '../data/goals.js';
-import { STEPS, officers, catalog, loadOf, recruitSpeed } from '../data/units.js';
+import { STEPS, arms, officers, catalog, loadOf, recruitSpeed } from '../data/units.js';
 import { deliveryTime } from '../data/rules.js';
 import { stages } from '../save/probe.js';
 import { watchArt, loadArt } from '../view/art.js';
@@ -81,12 +81,18 @@ export function createSquad({ session, go, deploy }) {
     text($('orderName'), m.title);
     text($('orderHint'), m.assault ? '„Vor“ antippen zum Vorrücken, erneut tippen zum Anhalten. Seitlich ziehen zum Lenken. Im Stand feuert die Truppe schneller.' : '');
     text($('orderBrief'), m.order);
-    $('forces').replaceChildren(...intel(m).map(({ name, level }) => {
+    const expected = intel(m);
+    $('forces').replaceChildren(...expected.map(({ name, kind, level }) => {
       const item = make('li', { textContent: name });
-      item.append(make('i', { textContent: '●'.repeat(level) + '○'.repeat(3 - level) }));
-      item.setAttribute('aria-label', name + ', ' + ['wenige', 'einige', 'viele'][level - 1]);
+      item.append(make('i', { textContent: '●'.repeat(level) + '○'.repeat(3 - level) }), make('em', { textContent: arms[bane(kind)] }));
+      item.setAttribute('aria-label', `${name}, ${['wenige', 'einige', 'viele'][level - 1]}, am besten ${arms[bane(kind)]}`);
       return item;
     }));
+    // What each weapon does to each of them. Closed until someone wants to know.
+    $('matchup').open = false;
+    $('matchupRows').replaceChildren(...expected.map(({ name, kind }) => make('tr', {}, make('th', { textContent: name, scope: 'row' }), ...change(kind).map((n, i) =>
+      make('td', { className: i === bane(kind) ? 'best' : n < 0 ? 'low' : '', textContent: n ? (n > 0 ? '+' : '−') + percent(Math.abs(n)) : 'normal' })))));
+    cards.advise(answer(m));
     text($('orderFinale'), m.finale.text);
     introduce(m.novelty);
     text($('orderGoals'), '★ ' + m.stars.map(goalText).join('  ★ '));

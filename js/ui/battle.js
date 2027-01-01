@@ -187,11 +187,12 @@ export function createBattleScreen({ session, go }) {
       banner.onclick = stage.onclick = null;
       // A slow phone may stop in the middle of the last tremor.
       stage.style.translate = '';
-      done();
+      if (phase === 'over') done();
     };
     banner.onclick = stage.onclick = close;
     requestAnimationFrame(function beat(now) {
-      if (closed) return;
+      // Whoever has left for another round is not interested in the report of this one.
+      if (closed || phase !== 'over') return;
       from ??= last = now;
       const dt = Math.min(.05, (now - last) / 1000);
       last = now;

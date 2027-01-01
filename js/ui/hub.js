@@ -1,12 +1,11 @@
 import { $, text } from '../core/dom.js';
 import { missions } from '../data/missions.js';
-import { chiefSlot, officers } from '../data/units.js';
+import { arms, chiefSlot, officers } from '../data/units.js';
 import { hub, places } from '../data/scenery.js';
 import { regionOf } from '../data/world.js';
 import { upgradeCost } from '../save/progress.js';
 import { createAtmosphere } from './atmosphere.js';
 
-const squadNames = ['10 Ranger', 'Gemischte Truppe', 'Colossus'];
 
 // The command centre: the table in the picture leads to the missions, the rooms
 // below it to the other screens.
@@ -62,7 +61,7 @@ export function createHub({ session, options, radio, go, deploy }) {
       const safe = session.data.goals.filter(Boolean).length;
       text($('tableName'), `Missionen · ${safe}/${missions.length} gesichert`);
       $('tableShare').style.setProperty('--share', 100 * safe / missions.length + '%');
-      text($('quickInfo'), m.title + ' · ' + (m.flak ? 'Flugabwehr' : officers[squad.leader].name + ' · ' + squadNames[squad.mode]));
+      text($('quickInfo'), m.title + ' · ' + (m.flak ? 'Flugabwehr' : officers[squad.leader].name + ' · ' + arms[squad.mode]));
       room('spotDojo', affordable([0, 1, 2]), 'Ausbildung möglich');
       room('spotLab', affordable([3, 4, chiefSlot(squad.leader)]), 'Verbesserung möglich');
       const offered = first || session.onboarding.offered;

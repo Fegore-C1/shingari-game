@@ -5,6 +5,9 @@ import { hurt, fall, guests } from './harm.js';
 import { exposure } from './skills.js';
 import { shut, wound } from './siege.js';
 
+// A blast in the middle of a dense group reaches all of it.
+const CROWDED = 1.6;
+
 export function createCombat(s) {
   const banks = s.mission.cover;
   // How well a weapon works on an enemy, with the ability of the commander.
@@ -104,7 +107,7 @@ export function createCombat(s) {
     const b = targetFor(a);
     if (!b) return false;
     b.reserved += power * factor(armOf(a), b, a.air);
-    fire(a, b, power, a.k === 2 ? 540 : 910, a.k === 1 ? 'pierce' : 'ally', r);
+    fire(a, b, power, a.k === 2 ? 540 : 910, a.k === 1 ? 'pierce' : 'ally', b.dense ? r * CROWDED : r);
     return true;
   }
   function prepareTargets() {

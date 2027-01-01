@@ -33,6 +33,8 @@ function upgraded(data) {
 
 // levels: training and research, see catalog in data/units.js. goals: reached star goals of each mission as bits
 // 1, 2, 4, the first one is the victory. best: best scores.
+// runs, wins: finished rounds and victories of each mission, tries: rounds until the first
+// victory, time: seconds in battle. Counted since Testversion 15, 0 stands for unknown.
 export function readProgress(storage) {
   const data = upgraded(JSON.parse(storage.getItem(KEYS.progress)) ?? { v: VERSION, cr: 0, tp: 1, levels: [] });
   if (!valid(data.cr) || !valid(data.tp) || !Array.isArray(data.levels) || data.levels.some(v => !valid(v) || v > STEPS) || data.levels.length > catalog.length) throw new Error('Invalid progress');
@@ -41,7 +43,8 @@ export function readProgress(storage) {
     tp: data.tp,
     levels: vector(data.levels, catalog.length, STEPS),
     goals: vector(data.goals, missions.length, 7),
-    best: vector(data.best, missions.length, Number.MAX_SAFE_INTEGER)
+    ...Object.fromEntries(['best', 'runs', 'wins', 'tries'].map(key => [key, vector(data[key], missions.length, Number.MAX_SAFE_INTEGER)])),
+    time: valid(data.time) ? data.time : 0
   };
 }
 
@@ -96,6 +99,11 @@ export function settle(profile, s) {
   profile.tp += result.points;
   profile.best[i] = Math.max(profile.best[i], result.score);
   profile.goals[i] |= result.goals;
+  profile.runs[i]++;
+  profile.time += Math.round(s.t);
+  if (s.result === 'win') profile.wins[i]++;
+  // A mission won before the counting began has no first victory to report.
+  if (first) profile.tries[i] = profile.runs[i];
   return s.settled = {
     ...result,
     first,

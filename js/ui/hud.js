@@ -1,6 +1,7 @@
 import { $, seconds, text } from '../core/dom.js';
 import { face } from '../data/pictures.js';
-import { cargo, officers } from '../data/units.js';
+import { relief } from '../data/forces.js';
+import { arms, cargo, officers } from '../data/units.js';
 import { MORTAR, OVERDRIVE, supports } from '../data/supports.js';
 import { deliveryTime, timeLimit, DELIVERY_COOLDOWN, SUPPORT_TIME } from '../data/rules.js';
 import { lessons } from '../data/course.js';
@@ -91,10 +92,11 @@ export function createHud(send) {
   });
   // The chosen supports stand to the right of Overdrive. The place in the row only
   // changes with the round.
-  let round = null, kit = null, aboard = [];
+  let round = null, kit = null, aboard = [], best = 0;
   function arrange(s) {
     round = s;
     kit = s.order;
+    best = relief(s.mission);
     aboard = [OVERDRIVE, ...s.order];
     buttons.forEach((b, i) => { b.style.order = aboard.indexOf(i) + 1; });
     bar.style.setProperty('--n', aboard.length + 2);
@@ -126,6 +128,7 @@ export function createHud(send) {
     bar.classList.toggle('choosing', s.choosingCargo);
     choices.forEach((b, i) => {
       if (b.hidden === s.choosingCargo) b.hidden = !s.choosingCargo;
+      b.toggleAttribute('data-best', !s.course && i === best);
       // How many come, and when the last one of them has landed.
       text(b.children[1], s.loads[i] + ' ' + cargo[i].name);
       text(b.children[2], 'da in ' + seconds(deliveryTime(s.loads[i], s.speed)));
@@ -170,7 +173,7 @@ export function createHud(send) {
       pct = fraction;
       evac.style.setProperty('--pct', fraction / 10 + '%');
     }
-    const order = s.choosingCargo && !s.course ? { tone: 'info', text: 'Ranger: viel Feuer · Titanen: robust · Sani: heilt' } : directive(s);
+    const order = s.choosingCargo && !s.course ? { tone: 'info', text: arms[relief(s.mission)] + ' sind hier im Vorteil · Sani heilt' } : directive(s);
     text(note, order.text);
     if (note.dataset.tone !== order.tone) note.dataset.tone = order.tone;
   };

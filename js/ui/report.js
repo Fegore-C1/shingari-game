@@ -89,7 +89,7 @@ const advice = [
   'Hier kommen viele Gepanzerte und Schildträger. Am besten helfen Titanen.',
   'Hier kommt der Gegner in dichten Gruppen. Am besten hilft der Colossus.'
 ];
-const counsel = s => `<p>${s.fleet ? 'Jedes Boot, das du vor der Landung versenkst, erspart dir alle an Bord. Tippe es an, dann feuert die Truppe zuerst darauf.' : advice[answer(s.mission)]}</p>`;
+const counsel = ({ fleet, mission }) => `<p>${mission.bossName ? `Gegen ${mission.bossName} richtet der Colossus am meisten aus.` : (fleet ? 'Jedes Boot, das du vor der Landung versenkst, erspart dir alle an Bord. Tippe es an, dann feuert die Truppe zuerst darauf. ' : '') + advice[answer(mission)]}</p>`;
 
 // The air defence has instruments and advice of its own.
 const flakGoal = s => `Basis ${Math.ceil(100 * s.base.hp / s.base.full)} % · ${s.kills} ${s.kills === 1 ? 'Abschuss' : 'Abschüsse'}`;

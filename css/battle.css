@@ -66,6 +66,7 @@
 /* The mortar button is pulled onto the field. */
 #bar .s4 { touch-action:none } #bar .s4[data-state=aiming] { --tone:#7dffe4; --fill:linear-gradient(160deg,#1a6a5f,#0c2f36); --w:2px }
 #bar.choosing { grid-template-columns:1fr repeat(3,minmax(0,1.33fr)) }
+#bar .choice[data-best]::after { content:"Vorteil"; position:absolute; inset:8px 18% auto; padding:3px 0; font-size:10.5px; font-weight:700; color:#06161c; background:#9cc4e6 } #bar .choice[data-best] svg { visibility:hidden }
 #bar .choice { --tone:#9cc4e6; font-size:13px; --fill:linear-gradient(160deg,#1f4767,#0c2036) }
 #bar kbd { display:none }
 @media(hover:hover) and (pointer:fine) { #bar kbd { display:block; position:absolute; right:5px; top:4px; font:700 10px var(--code); color:#a8bdcc; opacity:.8 } }

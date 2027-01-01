@@ -13,7 +13,7 @@ export function createSession(storage, probe = null) {
   const profile = loadProfile(storage), { data } = profile;
   const shut = ({ unlockAfter }) => !probe && unlockAfter !== null && !data.goals[unlockAfter];
   const locked = index => shut(officers[index]), withheld = index => shut(supports[index]);
-  const squad = { leader: 0, mode: 1, bonus: 0, kit: [] };
+  const squad = { leader: 0, mode: 0, bonus: 0, kit: [] };
   const saved = readJson(storage, KEYS.squad);
   if (saved) {
     if (presets[saved.mode]) squad.mode = saved.mode;

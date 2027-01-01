@@ -40,7 +40,9 @@ export const officers = [{
 
 // Seats in the transport: ranger, titan, colossus, medic.
 export const seats = [1, 3, 10, 2];
-export const presets = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0], [2]];
+export const arms = ['Ranger', 'Titanen', 'Colossus'];
+export const troops = ['10 Ranger', '3 Titanen + 1 Ranger', '1 Colossus'];
+export const presets = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0], [2]];
 
 // Ten steps for everything that can be improved. A price list has one entry for each
 // step. The first steps come quickly, the last ones are for long after the campaign.
@@ -55,9 +57,9 @@ const prices = {
 // Preserve index order for "levels" of the saved game: 0–2 troops, 3 and 4 research
 // for everyone, 5–8 the commanders in the order above. percent: for each step.
 export const catalog = [
-  { title: 'Ranger', role: 'Infanterie · auch Nachschub', hp: 36, damage: 3, percent: 5, price: prices.cr },
-  { title: 'Titan', role: 'Schwere Infanterie · Durchschuss', hp: 133, damage: 10, percent: 5, price: prices.cr },
-  { title: 'Colossus', role: 'Geschütz · Flächenschaden', hp: 400, damage: 44, percent: 5, price: prices.cr },
+  { title: 'Ranger', role: 'Infanterie · auch Nachschub', hp: 42, damage: 3, percent: 5, price: prices.cr },
+  { title: 'Titan', role: 'Schwere Infanterie · Durchschuss', hp: 112, damage: 10, percent: 5, price: prices.cr },
+  { title: 'Colossus', role: 'Geschütz · Flächenschaden', hp: 340, damage: 44, percent: 5, price: prices.cr },
   { title: 'Verbundpanzerung', role: 'Alle Truppen · Lebenspunkte', percent: 3, price: prices.tp, path: 'M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6Z M12 6V18' },
   { title: 'Schnelllader', role: 'Alle Truppen · Feuerrate', percent: 2.5, price: prices.tp, path: 'M14 2L4 14H11L10 22L20 9H13Z' },
   ...[['recruitment', 5], ['hp', 2], ['rate', 2], ['damage', 2]].map(([bonus, percent], i) => ({ title: officers[i].name, bonus, percent, price: prices.chief }))

@@ -33,7 +33,7 @@ export function createForce(s, { spawn, random }) {
       const x = lane + ((i >> 1) - (count - 1) / 4) * SPACING;
       const f = muster(kinds?.[i % kinds.length]);
       if (f.role !== 'scout') Object.assign(f, { x, base: x, y: f.y - (i % 2) * 21, routeBank: null, v: 44 });
-      if (f.k === 0) f.hp = f.full = GROUP_HP;
+      if (f.k === 0) Object.assign(f, { dense: true, hp: GROUP_HP, full: GROUP_HP });
     }
   }
   // A captain leads the last attack of some missions.

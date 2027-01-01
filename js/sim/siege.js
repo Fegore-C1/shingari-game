@@ -26,7 +26,7 @@ export function initSiege(s) {
   s.mark = null;
   s.broken = 0;
   s.boss = {
-    boss: true, k: 2, role: 'boss', x: 225, y: 0, foot: plan.from, scale: 1, hp, full: hp, phase: 0,
+    boss: true, machine: plan.style, k: 2, role: 'boss', x: 225, y: 0, foot: plan.from, scale: 1, hp, full: hp, phase: 0,
     armored: false, mode: '', ends: plan.start, salvo: 0, shell: null, strain: 0, wide: plan.wide, heart: plan.heart, tall: plan.tall,
     modules: Object.fromEntries(Object.entries(plan.modules).map(([key, m]) => [key, { ...m, key, full: m.hp, x: 0, y: 0, broken: false }]))
   };

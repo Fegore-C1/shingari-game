@@ -9,7 +9,8 @@ import { clamp } from '../core/math.js';
 // [x, x at the horizon, edge, edge for a barge], and the plan of the arrivals:
 // [second, boats]. A berth needs 19 to 21 seconds from one boat to the next, or
 // they would meet on the way. marches: attackers on foot along the quay, [second,
-// side, kinds]. raid: share of the soldiers who go for the assets.
+// side, kinds]. raid: share of the soldiers who go for the assets, vest: how much
+// more those who come this way stand than usual.
 //
 // hatch: berth of the craft that come out of a ship, see cruiser.js.
 // phase: approach, dock, unload, retreat, sunk, and guard for an escort. y is the
@@ -26,6 +27,7 @@ export function initFleet(s) {
 }
 // How far down the water reaches at a place, the bays of a berth included.
 export const shoreline = (s, x) => Math.max(s.mission.boats.edge, ...s.mission.boats.berths.map(([at, , edge = 0]) => Math.abs(at - x) < 34 ? edge : 0));
+const vest = (s, kind) => boats[kind].vest * (s.mission.boats.vest ?? 1);
 const size = (s, bow) => .58 + .42 * bow / s.mission.boats.edge;
 function place(s, f) {
   const way = Math.max(40, f.goal - 94 - f.far), u = clamp((f.bow - f.far) / way, 0, 1), ease = u * u * (3 - 2 * u);
@@ -61,7 +63,7 @@ function disembark(s, f, force) {
   else {
     const bank = s.mission.cover.find(b => Math.abs((b[0] + b[1]) / 2 - f.berth) < 60 && !s.foes.some(u => u.hp > 0 && u.routeBank === b));
     const u = force.muster(kind, { ...changes, routeBank: kind === 'light' && bank || null });
-    u.hp = u.full = u.hp * boats[f.boat].vest;
+    u.hp = u.full = u.hp * vest(s, f.boat);
     // The pattern is the same for every boat, so nobody has to guess.
     if (s.assets && (ashore + 1) % 4 < 4 * (s.mission.boats.raid ?? .5)) u.raid = nearest(s, u.x);
   }
@@ -128,8 +130,8 @@ export function updateFleet(s, dt, force, tell, flash) {
     fleet.march++;
     march[2].forEach((kind, i) => {
       const x = march[1] < 0 ? 4 - 16 * i : 446 + 16 * i, u = force.muster(kind, { x, base: x, y: s.mission.boats.edge + 46 + 12 * (i % 3), side: march[1], routeBank: null, landed: s.t });
-      u.hp = u.full = u.hp * boats.craft.vest;
-      u.raid = nearest(s, x);
+      u.hp = u.full = u.hp * vest(s, 'craft');
+      if (s.assets) u.raid = nearest(s, x);
     });
     tell(march[1] < 0 ? 'Trupp von links am Kai' : 'Trupp von rechts am Kai', 2);
   }

@@ -4,12 +4,12 @@ import { assists } from '../data/flak.js';
 import { missions } from '../data/missions.js';
 import { IMPRINT, REPOSITORY, SITE } from '../data/site.js';
 import { supports } from '../data/supports.js';
-import { officers } from '../data/units.js';
+import { officers, troops } from '../data/units.js';
 import { summary } from '../save/backup.js';
+import { played } from '../save/record.js';
 import { pass } from './share.js';
 
 const results = { win: 'geschafft', lose: 'überrannt', timeout: 'Zeit abgelaufen' };
-const squads = ['10 Ranger', '2 Titanen + 4 Ranger', 'Colossus'];
 const systems = [[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Macintosh/, 'Mac'], [/Linux/, 'Linux']];
 const browsers = [[/Edg\w*\/(\d+)/, 'Edge'], [/SamsungBrowser\/(\d+)/, 'Samsung Internet'], [/(?:FxiOS|Firefox)\/(\d+)/, 'Firefox'], [/(?:CriOS|Chrome)\/(\d+)/, 'Chrome'], [/Version\/([\d.]+).*Safari/, 'Safari']];
 
@@ -30,7 +30,7 @@ export function lastRound(last) {
   if (last.lesson !== undefined) return '00 ' + course.title + ', ' + (last.lesson < lessons.length ? 'ausgestiegen bei ' + lessons[last.lesson].title : 'abgeschlossen');
   if (last.flak) return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.result === 'win' ? 'geschafft' : 'Basis gefallen') + ' nach ' + Math.ceil(last.t) + ' s', last.kills + ' Abschüsse', last.flak.escaped + ' entkommen', 'Basis ' + last.flak.base + ' %', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), 'Zielhilfe ' + assists[last.flak.assist].name].join(', ');
   return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.gate || results[last.result]) + ' nach ' + Math.ceil(last.t) + ' s',
-    last.kills + ' Abschüsse', last.loss + ' Verluste', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), officers[last.leader].name, squads[last.mode], ...(last.kit ? [last.kit.map(i => supports[i].name).join(' + ')] : [])].join(', ');
+    last.kills + ' Abschüsse', last.loss + ' Verluste', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), officers[last.leader].name, troops[last.mode], ...(last.kit ? [last.kit.map(i => supports[i].name).join(' + ')] : [])].join(', ');
 }
 
 // What a tester sends: own words first, then what helps to find the reason.
@@ -52,11 +52,12 @@ export function createFeedback({ session, offline }) {
     `Fassung: ${$('release').textContent} (${$('build').textContent})`,
     `Gerät: ${deviceName(navigator.userAgent, navigator.maxTouchPoints)}, ${innerWidth} × ${innerHeight}${offline().state.installed ? ', als App' : ''}`,
     'Stand: ' + summary(session.data),
+    'Gespielt: ' + played(session.data),
     'Letzte Runde: ' + lastRound(session.last)
   ];
   const message = () => compose(words.value, rating, facts());
-  const played = last => last && (last.lesson !== undefined ? course.title : missions[last.level].title);
-  const title = () => ['Feedback', played(session.last), rating].filter(Boolean).join(' · ');
+  const where = last => last && (last.lesson !== undefined ? course.title : missions[last.level].title);
+  const title = () => ['Feedback', where(session.last), rating].filter(Boolean).join(' · ');
   function update() {
     text($('feedbackFacts'), facts().join('\n'));
     report.href = issueLink(title(), message());

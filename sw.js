@@ -2,7 +2,7 @@
 // tools/build.mjs. A changed file gives a new version, and browsers notice a
 // new version because this file has changed.
 /* list:start */
-const VERSION = '167236d49935';
+const VERSION = '59e97e7d0e66';
 const FILES = [
   'art/armor.webp',
   'art/aviation.webp',
@@ -132,6 +132,7 @@ const FILES = [
   'js/save/options.js',
   'js/save/probe.js',
   'js/save/progress.js',
+  'js/save/record.js',
   'js/save/session.js',
   'js/save/storage.js',
   'js/sim/assault.js',
