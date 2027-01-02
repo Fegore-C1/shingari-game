@@ -8,6 +8,7 @@ import { lessons } from '../data/course.js';
 import { may } from '../sim/course.js';
 import { checkpoint } from '../sim/assault.js';
 import { progress, objective } from '../sim/objectives.js';
+import { heavyAfter, loadFor } from '../sim/stand.js';
 import { directive, march as marchState } from './directive.js';
 import { describe, skills } from '../data/skills.js';
 import { MEDICS } from '../sim/medics.js';
@@ -44,7 +45,7 @@ function support(s, i) {
 function supply(s) {
   if (!may(s, 'supply')) return locked;
   if (s.age < 0) return ['active', 'im Anflug', 1];
-  if (s.remaining) return ['active', 'noch ' + s.remaining, s.remaining / s.loads[s.kind]];
+  if (s.remaining) return ['active', 'noch ' + s.remaining, s.remaining / s.load];
   if (!s.calls) return ['empty', 'verbraucht', 0];
   if (s.age < DELIVERY_COOLDOWN) return ['cooling', 'in ' + Math.ceil(DELIVERY_COOLDOWN - s.age) + ' s', s.age / DELIVERY_COOLDOWN];
   return ['ready', 'Bereit ×' + s.calls, 0];
@@ -55,7 +56,7 @@ function ability(s) {
   if (!may(s, 'skill')) return locked;
   const { skill: k, t } = s;
   if (t < k.until) return ['active', Math.ceil(k.until - t) + ' s', (k.until - t) / (k.until - k.at)];
-  return k.left ? ['ready', 'Bereit', 0] : ['empty', 'verbraucht', 0];
+  return k.left ? ['ready', 'Bereit', 0] : ['empty', s.stand ? 'Welle ' + heavyAfter(s.stand.wave) : 'verbraucht', 0];
 }
 
 export function createHud(send) {
@@ -112,9 +113,10 @@ export function createHud(send) {
     else if (!force && s.t < next) return;
     next = s.t + .099;
     // Without a limit the place of the clock shows how far the lessons are.
-    const time = Math.max(0, Math.ceil(timeLimit(s.mission) - s.t));
+    // The endless game counts up.
+    const time = s.stand ? Math.floor(s.t) : Math.max(0, Math.ceil(timeLimit(s.mission) - s.t));
     text(clock, s.course ? Math.min(lessons.length, s.course.step + 1) + '/' + lessons.length : String(Math.floor(time / 60)).padStart(2, '0') + ':' + String(time % 60).padStart(2, '0'));
-    clock.classList.toggle('late', time <= 10);
+    clock.classList.toggle('late', !s.stand && time <= 10);
     let hp = 0,
       max = 0;
     for (const a of s.army) {
@@ -130,8 +132,10 @@ export function createHud(send) {
       if (b.hidden === s.choosingCargo) b.hidden = !s.choosingCargo;
       b.toggleAttribute('data-best', !s.course && i === best);
       // How many come, and when the last one of them has landed.
-      text(b.children[1], s.loads[i] + ' ' + cargo[i].name);
-      text(b.children[2], 'da in ' + seconds(deliveryTime(s.loads[i], s.speed)));
+      const count = loadFor(s, i);
+      text(b.children[1], count ? count + ' ' + cargo[i].name : cargo[i].name);
+      text(b.children[2], count ? 'da in ' + seconds(deliveryTime(count, s.speed)) : 'kein Platz');
+      if (b.disabled !== !count) b.disabled = !count;
     });
     buttons.forEach((b, i) => {
       const away = s.choosingCargo || !aboard.includes(i);

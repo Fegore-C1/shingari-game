@@ -28,6 +28,9 @@ export function progress(s) {
       return s.travel / target;
     case 'sweep':
       return cleared(s);
+    // Nothing to fulfil: the share is that of the wave.
+    case 'stand':
+      return s.stand.fighting ? .99 * s.kills / Math.max(1, s.kills + s.stand.left + s.foes.length) : 0;
     case 'boss':
       return s.fleet ? sunk(s) : clamp(1 - s.boss.hp / s.boss.full, 0, 1);
     default:
@@ -65,6 +68,8 @@ export function objective(s) {
     target
   } = s.mission;
   switch (goal) {
+    case 'stand':
+      return (s.stand.wave ? 'Welle ' + s.stand.wave : 'Gleich geht es los') + (s.result ? '' : s.stand.fighting ? ' · noch ' + (s.stand.left + s.foes.filter(f => f.hp > 0).length) : s.stand.wave ? ' geschafft' : '') + ' · ' + s.stand.points.toLocaleString('de-DE') + ' Punkte';
     case 'rescue':
       return 'Evakuierungsweg ' + (s.result === 'win' ? 'gesichert' : s.result ? 'verloren' : blockedWay(s) ? 'versperrt' : 'frei') + ' · ' + Math.floor(100 * progress(s)) + ' %';
     case 'clear':

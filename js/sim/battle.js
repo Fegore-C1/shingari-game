@@ -24,6 +24,7 @@ import { initStrikes, updateStrikes } from './strikes.js';
 import { callMedics, updateMedics } from './medics.js';
 import { initSkill, updateSkill, useSkill, drill, pace } from './skills.js';
 import { initCourse, updateCourse, proceed, repeat, may } from './course.js';
+import { initStand, loadFor, take, updateStand } from './stand.js';
 
 // How the bosses move and fight, named by "style" in missions.js.
 const machines = {
@@ -46,9 +47,10 @@ export function createBattle({
   leader = 0,
   ranks = catalog.map(() => 0),
   seed = 217 + level * 123 + Math.floor(Math.random() * 2000),
-  course = false
+  course = false,
+  mission: quick = null
 } = {}) {
-  const base = course ? introduction : missions[level], mission = base.assault ? {...base, cover:base.cover.map(v=>v.slice())} : base,
+  const base = course ? introduction : quick ?? missions[level], mission = base.assault ? {...base, cover:base.cover.map(v=>v.slice())} : base,
     officer = officers[leader];
   const s = {
     level,
@@ -100,7 +102,11 @@ export function createBattle({
     blocked: 0,
     arrived: 0,
     // Seats of everyone who was sent, for the share that comes back.
-    sent: 0
+    sent: 0,
+    // How hard enemies hit, and what was gained on the way. Only the quick game
+    // changes them.
+    threat: 1,
+    boost: { rate: 1, power: 1, guard: 1 }
   };
   const machine = machines[mission.siege?.style];
   if (mission.assault && !course) initAssault(s);
@@ -108,6 +114,7 @@ export function createBattle({
   initSkill(s, leader);
   initFinale(s);
   initKit(s, kit);
+  if (mission.goal === 'stand') initStand(s);
   if (mission.ward?.hp) initGate(s);
   if (mission.assets) initAssets(s);
   if (mission.boats) initFleet(s);
@@ -186,16 +193,22 @@ export function createBattle({
   }
   function selectCargo(index) {
     if (!canDispatch() || !s.choosingCargo || !Number.isInteger(index) || !cargo[index]) return;
-    // The flight has a fixed destination. Recruits join the moving formation.
+    const count = loadFor(s, index);
+    if (count < 1) return tell('Die Truppe ist voll');
     s.choosingCargo = false;
-    s.kind = index;
     s.calls--;
+    deliver(index, count);
+  }
+  // The flight has a fixed destination. Recruits join the moving formation.
+  function deliver(index, count) {
+    s.kind = index;
+    s.load = count;
     s.pad = clamp(s.x, 60, 390);
     s.eta = s.t + FLIGHT / s.speed;
     s.age = s.t - s.eta;
-    s.remaining = s.loads[index];
+    s.remaining = count;
     s.drop = 0;
-    tell(s.loads[index] + ' ' + cargo[index].name + ' im Anflug', 1.5);
+    tell(count + ' ' + cargo[index].name + ' im Anflug', 1.5);
   }
   function moveAndDeliver(dt, axis) {
     const t = s.t;
@@ -209,7 +222,7 @@ export function createBattle({
       s.remaining--;
       s.next++;
       s.drop += LANDING / s.speed;
-      if (!s.remaining) tell(s.loads[s.kind] + ' ' + cargo[s.kind].name + ' eingetroffen', 1.3);
+      if (!s.remaining) tell(s.load + ' ' + cargo[s.kind].name + ' eingetroffen', 1.3);
     }
     s.airX = clamp(s.x, 66, 384);
     // Fly higher when sharing the lane with artillery support.
@@ -260,8 +273,8 @@ export function createBattle({
       // Look ahead during reload without reserving any new damage.
       if (a.k === 2) a.tracking = a.cd > 0 && a.cd < .48 ? combat.targetFor(a) : null;
       if (a.cd <= 0) {
-        const power = damage(a.k, ranks[a.k]) * powerScale * (a.k === 0 && rangerCount >= 6 ? 1.2 : 1) * drill(s);
-        if (combat.shot(a, power, a.k === 2 ? SPLASH : 0)) a.cd = cooldowns[a.k] * (a.marching ? 1.22 : 1) / fireRate / (s.active[1] > 0 ? 1.6 : 1);
+        const power = damage(a.k, ranks[a.k]) * powerScale * s.boost.power * (a.k === 0 && rangerCount >= 6 ? 1.2 : 1) * drill(s);
+        if (combat.shot(a, power, a.k === 2 ? SPLASH : 0)) a.cd = cooldowns[a.k] * (a.marching ? 1.22 : 1) / fireRate / s.boost.rate / (s.active[1] > 0 ? 1.6 : 1);
       }
     });
   }
@@ -282,7 +295,8 @@ export function createBattle({
     });
   }
   function step(axis = 0, forward = false) {
-    if (s.result) return s.result;
+    // The cards lie on the table, nothing moves until one is taken.
+    if (s.result || s.stand?.offer) return s.result;
     const dt = STEP;
     s.t += dt;
     moveAndDeliver(dt, axis);
@@ -298,7 +312,8 @@ export function createBattle({
     if (s.strikes) updateStrikes(s, tell, combat.flash);
     updateSkill(s);
     enemies.observe(dt);
-    if (!course) enemies.waves(force);
+    if (s.stand) updateStand(s, { force, tell, deliver });
+    else if (!course) enemies.waves(force);
     combat.prepareTargets();
     formation(dt);
     if (s.medics) updateMedics(s, dt, health(0, ranks[0], ranks[3]) / health(0, 0, 0));
@@ -338,6 +353,7 @@ export function createBattle({
     skill,
     toggleCall,
     selectCargo,
+    take: index => take(s, index),
     proceed: () => proceed(s, tools),
     repeat: () => repeat(s, tools)
   };

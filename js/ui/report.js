@@ -14,19 +14,19 @@ import { objective, progress } from '../sim/objectives.js';
 import { assists, weapons } from '../data/flak.js';
 const GUN = 0, HELI = 2, MEDIC = 3;
 // Only what this round has: its enemies, the supports on board, the commander.
-function help(s) {
+export function help(s) {
   const { mission: m, order: kit } = s, { leader } = s.skill, vehicles = (m.vehicles || []).map(([kind]) => kind);
   const lines = [
     ['Steuern', 'Ziehe die Truppe mit dem Finger oder nutze die Pfeiltasten. Sie feuert automatisch. Verlasse markierte Flächen, bevor sie sich schließen.'],
     m.assault && ['Vorrücken', '„Vor“ antippen zum Vorrücken, erneut tippen zum Anhalten. Wechsle seitlich zu den markierten Zielen. Im Stand feuert die Truppe schneller.'],
-    [skills[leader].name, `Tippe unten auf das Bild von ${officers[leader].name}, einmal je Einsatz. ${describe(leader)}.`],
-    ['Nachschub', 'Zwei Flüge je Mission: Ranger, Titanen oder ein Sani. Dazwischen liegen 18 Sekunden. Du kannst weiterziehen und weiterfeuern.'],
+    [skills[leader].name, `Tippe unten auf das Bild von ${officers[leader].name}, ${m.ability ?? 'einmal je Einsatz'}. ${describe(leader)}.`],
+    ['Nachschub', `${s.stand ? 'Ein Flug je Runde' : 'Zwei Flüge je Mission'}: Ranger, Titanen oder ein Sani. ${s.stand ? 'Alles Weitere bringen die Karten.' : 'Dazwischen liegen 18 Sekunden.'} Du kannst weiterziehen und weiterfeuern.`],
     ['Overdrive', 'Immer dabei. +60 % Feuerrate für 8 Sekunden, lädt sich in 45 Sekunden wieder auf.'],
     kit.includes(MEDIC) && ['Sanitätstrupp', `Drei Sanitäter kommen zu Fuß, folgen dir ${MEDICS.stay} Sekunden lang und versorgen zuerst die am schwersten Verletzten. ${m.ward ? 'Was ihr schützt, reparieren sie auch. ' : ''}Sie können getroffen werden. Ein neuer Trupp kommt erst, wenn der alte weg ist.`],
     kit.includes(GUN) && ['Geschütz', 'Steht 16 Sekunden dort, wo du es rufst. Stark gegen alles, was nah herankommt.'],
     kit.includes(HELI) && ['Kampfheli', 'Greift 12 Sekunden lang von selbst an. Er trifft auch Schützen hinter ihrer Brüstung und andere Helikopter.'],
     kit.includes(MORTAR) && ['Mörser', 'Knopf antippen und das Ziel antippen, oder vom Knopf aufs Feld ziehen und loslassen. Währenddessen läuft alles langsamer. Ein roter Kreis heißt: dort nicht möglich, die Granate bleibt dir.'],
-    ['Weitere Einsätze', `Jede Unterstützung hat einen Einsatz. Ein Zwischenziel bringt einen weiteren: ${m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ')}.`],
+    m.earn.length && ['Weitere Einsätze', `Jede Unterstützung hat einen Einsatz. Ein Zwischenziel bringt einen weiteren: ${m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ')}.`],
     m.posts.length && ['Stellungen', 'Hochgeschütze sind bis zur ersten Salve gepanzert. Scharfschützen sind nur zu treffen, wenn sie sich zeigen.'],
     m.assets && ['Was ihr schützt', { works: 'Gegner, die auf ein Aggregat losgehen, lassen nur ab, wenn sie fallen. Verloren ist der Einsatz erst, wenn beide ausgefallen sind.', ferry: 'Die Menschen gehen nur an Bord, solange kein Gegner im markierten Bereich an der Rampe steht. Wer dort steht, beschädigt auch die Fähre.', sweep: 'Fällt die Signalanlage aus, ist der Einsatz verloren. Er endet, wenn kein Boot und kein Gegner mehr übrig ist.', boss: 'Die Türme links und rechts gehören zur Hafenanlage. Verloren ist der Einsatz erst, wenn beide gefallen sind.' }[m.goal]],
     JSON.stringify(m.boats || '').includes('gunboat') && ['Begleitboote', 'Sie bleiben draußen, markieren die Truppe und feuern. Sinkt eines, bevor die Fläche sich schließt, fällt der Schuss aus.'],
@@ -93,11 +93,11 @@ const counsel = ({ fleet, mission }) => `<p>${mission.bossName ? `Gegen ${missio
 
 // The air defence has instruments and advice of its own.
 const flakGoal = s => `Basis ${Math.ceil(100 * s.base.hp / s.base.full)} % · ${s.kills} ${s.kills === 1 ? 'Abschuss' : 'Abschüsse'}`;
-const flakHelp = () => `<details><summary>Steuerung &amp; Waffen</summary>${[
+export const flakHelp = ({ rush }) => `<details><summary>Steuerung &amp; Waffen</summary>${[
   ['Zielen', 'Steuerkreuz links. Je weiter du drückst, desto schneller dreht das Geschütz.'],
   ['MG', 'Gedrückt halten. Es wird heiß und kühlt dann von selbst ab. Kurze Pausen halten es länger bereit.'],
-  ['Rakete', `${weapons.rocket.count} Stück für die ganze Mission. Fliegt geradeaus und trifft alles rund um das Fadenkreuz.`],
-  ['Lenkrakete', `${weapons.guided.count} Stück für die ganze Mission. Findet das Ziel selbst, sobald es erfasst ist.`],
+  ['Rakete', `${rush ? 'Fünf Treffer in Folge bringen eine neue, vier passen an Bord.' : weapons.rocket.count + ' Stück für die ganze Mission.'} Fliegt geradeaus und trifft alles rund um das Fadenkreuz.`],
+  ['Lenkrakete', `${rush ? 'Jede abgeschossene Angriffsdrohne bringt eine neue, zwei passen an Bord.' : weapons.guided.count + ' Stück für die ganze Mission.'} Findet das Ziel selbst, sobald es erfasst ist.`],
   ['Warnung', 'Ecken schließen sich um einen Gegner, bevor er angreift. Triff ihn vorher. Beim Angriffsflugzeug brechen genug Treffer die Salve ab.'],
   ['Zielhilfe', assists.map(({ name, note }) => name + ': ' + note).join(' ') + ' Zu wählen in der Formation.'],
   ['Tastatur', 'Pfeile zielen, Leertaste MG, 2 Rakete, 3 Lenkrakete, Esc Pause.']
@@ -141,7 +141,7 @@ const buttons = ([main, side], ended) => `<button class="go" data-step="${main.s
 export function reportPanel(s, report, temporary = false) {
   const number = twoDigits(s.level + 1), steps = buttons(nextSteps(s, report), !!report);
   if (!report) return `<small>${number} / ${s.mission.title}</small><h2>Pause</h2>
-  <p>${s.mission.brief}</p>${goals(s)}${s.flak ? flakHelp() : help(s)}${steps}`;
+  <p>${s.mission.brief}</p>${goals(s)}${s.flak ? flakHelp(s) : help(s)}${steps}`;
   const head = `<h2>${outcome(s)}</h2><p><strong>${s.flak ? flakGoal(s) : objective(s)}</strong></p>`;
   if (s.practice) return `<small>Probeeinsatz · ${s.mission.title}</small>${head}${lesson(s)}${goals(s)}
   <p>Ohne Wertung. Dein Kampagnenstand bleibt erhalten.</p>${steps}`;

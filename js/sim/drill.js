@@ -8,7 +8,7 @@ const { lessons } = drill, PRAISE = 1.3;
 const targets = { gun: [['scout', 12, 15]], heat: [['striker', -10, 16]], rocket: [['striker', 16, 15]], guided: [['striker', -20, 18]], wave: [['scout', -18, 14], ['scout', 4, 21], ['scout', 26, 15]] };
 
 export function createDrill({ seed = 4100, assist = 1 } = {}) {
-  const b = createFlak({ drill: true, seed, assist }), { s } = b;
+  const b = createFlak({ free: true, seed, assist }), { s } = b;
   const d = s.lesson = { step: 0, left: 0, right: 0, done: 0 };
 
   function begin() {

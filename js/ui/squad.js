@@ -44,7 +44,7 @@ export function createSquad({ session, go, deploy }) {
       b.setAttribute('aria-label', supports[i].name + ', ' + supports[i].note + (shut ? ' · nach Mission ' + need : ''));
     });
     text($('kitCount'), chosen.length + ' / ' + KIT_SIZE + ' gewählt');
-    text($('kitNote'), 'Je ein Einsatz. Zwischenziel für einen weiteren: ' + m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ') + '.');
+    text($('kitNote'), m.earn.length ? 'Je ein Einsatz. Zwischenziel für einen weiteren: ' + m.earn.map(([kind, n]) => tasks[kind].text(n)).join(', dann ') + '.' : 'Je ein Einsatz. Weitere bringen die Karten zwischen den Wellen.');
   }
 
   // What the start bonus means for the reinforcements, in numbers one can compare.
@@ -68,7 +68,7 @@ export function createSquad({ session, go, deploy }) {
     text($('leaderName'), officer.name);
     $('epithet').innerHTML = icon(skillIcons[chosen]) + '<span>' + skills[chosen].name + '</span>';
     text($('perks'), bonuses(chosen, session.ranks).join('\n'));
-    text($('ability'), describe(chosen) + '. Einmal je Einsatz.');
+    text($('ability'), describe(chosen) + '. ' + (session.quick ? 'Bereit zu Beginn und in jeder fünften Welle.' : 'Einmal je Einsatz.'));
     const upgrades = [[3, 'LP'], [4, 'Feuerrate']].filter(([slot]) => session.ranks[slot])
       .map(([slot, name]) => '+' + percent(catalog[slot].percent * session.ranks[slot]) + ' ' + name);
     text($('effects'), upgrades.length ? 'Entwicklung: ' + upgrades.join(' · ') : '');
@@ -77,10 +77,10 @@ export function createSquad({ session, go, deploy }) {
   function mission() {
     const m = session.mission;
     $('orderCard').style.setProperty('--map', 'url(' + new URL(m.map, document.baseURI) + ')');
-    text($('orderPlace'), (session.trial ? 'Probeeinsatz ' : 'Mission ') + twoDigits(session.level + 1) + ' · ' + m.sector);
+    text($('orderPlace'), (session.quick ? 'Schnelles Spiel' : (session.trial ? 'Probeeinsatz ' : 'Mission ') + twoDigits(session.level + 1)) + ' · ' + m.sector);
     text($('orderName'), m.title);
     text($('orderHint'), m.assault ? '„Vor“ antippen zum Vorrücken, erneut tippen zum Anhalten. Seitlich ziehen zum Lenken. Im Stand feuert die Truppe schneller.' : '');
-    text($('orderBrief'), m.order);
+    text($('orderBrief'), session.quick ? m.order + ' ' + m.brief : m.order);
     const expected = intel(m);
     $('forces').replaceChildren(...expected.map(({ name, kind, level }) => {
       const item = make('li', { textContent: name });
@@ -95,7 +95,7 @@ export function createSquad({ session, go, deploy }) {
     cards.advise(answer(m));
     text($('orderFinale'), m.finale.text);
     introduce(m.novelty);
-    text($('orderGoals'), '★ ' + m.stars.map(goalText).join('  ★ '));
+    text($('orderGoals'), m.stars.map(goal => '★ ' + goalText(goal)).join('  '));
   }
   // The first meeting with a new enemy. A painted picture wins over the drawing.
   function introduce(kind) {

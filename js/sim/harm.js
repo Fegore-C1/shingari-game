@@ -8,7 +8,8 @@ const FLOOR = .3;
 export function hurt(s, a, damage, source) {
   const part = taken(s);
   if (part < 1) s.skill.blocked = s.t;
-  damage *= part;
+  // In the quick game enemies hit harder with each wave, a card can soften that.
+  damage *= part * s.threat * s.boost.guard;
   if (!a.guest) s.harm[source] += Math.max(0, Math.min(damage, a.hp));
   a.hp -= damage;
   if (s.course) a.hp = Math.max(a.hp, a.maxHp * FLOOR);

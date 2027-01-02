@@ -10,7 +10,8 @@ export const KEYS = Object.freeze({
   replaced: 'fcBefore',
   probe: 'fcProbe',
   course: 'fcCourse',
-  flak: 'fcFlak'
+  flak: 'fcFlak',
+  quick: 'fcQuick'
 });
 
 // Private windows and closed frames may refuse storage. The game then runs on

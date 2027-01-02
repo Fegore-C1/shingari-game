@@ -43,10 +43,11 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 .scan::before { content:""; position:absolute; inset:0 0 auto; height:26%; background:linear-gradient(transparent,#a8fff60d 60%,#a8fff630 97%,#d4fffb8a); animation:scan 8s linear infinite }
 @keyframes scan { from { transform:translateY(-100%) } to { transform:translateY(480%) } }
 @keyframes breathe { from { opacity:.55 } }
-/* The whole table can be tapped, its card shows how much of the coast is safe. */
+/* The whole table can be tapped, its card names the mission that is up. */
 #spotTable { position:absolute; z-index:1; inset:69% 8% -12px; padding:0; border-image:none }
-#spotTable>span { position:absolute; bottom:0; left:50%; translate:-50%; width:max-content; min-width:min(100%,266px); padding:11px 16px 13px; border:1px solid transparent; border-image:var(--s-amber) 16 fill/16px; display:grid; grid-template-columns:1fr 18px; gap:8px; align-items:center; text-align:left; white-space:nowrap; font-size:17px; color:#fff }
-#spotTable>span::after { content:""; grid-area:1/2; height:18px; background:var(--a); -webkit-mask:var(--chevron) center/contain no-repeat; mask:var(--chevron) center/contain no-repeat }
+#spotTable>span { position:absolute; bottom:0; left:50%; translate:-50%; width:max-content; min-width:min(100%,266px); padding:11px 16px 13px; border:1px solid transparent; border-image:var(--s-amber) 16 fill/16px; display:grid; grid-template-columns:1fr 18px; gap:2px 12px; align-items:center; text-align:left; white-space:nowrap; font-size:18px; color:#fff }
+#spotTable small { letter-spacing:.02em; text-transform:none; font-size:12.5px } #spotTable b { grid-column:1 }
+#spotTable>span::after { content:""; grid-area:1/2/3; height:18px; background:var(--a); -webkit-mask:var(--chevron) center/contain no-repeat; mask:var(--chevron) center/contain no-repeat }
 .meter { grid-column:1/-1; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--a) var(--share,0%),#ffffff26 0) }
 #rooms { flex:1 0 104px; max-height:172px; margin-top:12px; padding:0 14px; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:9px }
 #rooms button { position:relative; min-height:48px; padding:6px 8px 6px 16px; justify-content:flex-start; gap:13px; text-align:left; font-size:16px }
@@ -55,8 +56,16 @@ body:not([data-screen=hub]) .brand,[data-screen=hub] #place { display:none }
 #rooms .news::after { content:""; position:absolute; right:9px; top:7px; width:8px; height:8px; rotate:45deg; background:var(--a) }
 #rooms em { display:block; font-style:normal; font-size:12px; color:var(--a) }
 #hub .dock { position:relative; margin:auto 0 0; padding-top:0; background:none }
-#quick { position:relative; display:block; min-height:62px; padding-inline:46px; font-size:21px }
-#quick::before { position:absolute; left:22px; top:calc(50% - 13px); width:26px; height:26px } #quick::after { content:""; position:absolute; right:18px; top:calc(50% - 10px); width:20px; height:20px; background:currentColor; -webkit-mask:var(--chevron) center/contain no-repeat; mask:var(--chevron) center/contain no-repeat }
+/* The two ways to play stand side by side, the campaign with its progress. */
+#modes { display:grid; grid-template-columns:1fr 1fr; gap:9px } #modes[hidden],#spotTable[hidden] { display:none }
+#modes button { position:relative; flex-direction:column; align-items:flex-start; justify-content:center; gap:7px; min-height:clamp(66px,14.5dvh,112px); padding:10px 12px 12px 16px; text-align:left; font-size:19px } #modes button::before { width:26px; height:26px }
+#modes sub { margin-top:3px; white-space:nowrap; font-weight:500 } #modes .meter { position:absolute; inset:auto 16px 9px; height:4px } #quickGame { --fill:#16323d }
+
+/* The quick games: a painting each, what it is about on its darker lower half. */
+#quick { gap:10px }
+.bout { position:relative; isolation:isolate; flex:1 0 252px; max-height:420px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; padding:14px; border:1px solid transparent; border-image:var(--s-panel) 16 fill/16px }
+.bout::before { content:""; position:absolute; z-index:-1; inset:1px; background:linear-gradient(#08121900 22%,#081219d9 56%,#081219f5),var(--picture) 50% 30%/cover; clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px) }
+.bout h2 { font-size:27px } .bout p { font-size:14px; line-height:1.35; color:#dbe4e4 } .bout .best { font-size:13px; color:var(--a) } .bout .pair { margin-top:4px }
 
 /* A call is a narrow bar below the head line. Only its ground lets the picture
    through. On other screens than the command centre it takes a place of its own. */
@@ -220,14 +229,14 @@ textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-r
 #feedbackFacts { padding-left:10px; border-left:2px solid var(--line) }
 .release { text-align:center; font-size:12px; color:var(--muted) }
 
-@media(max-height:700px) { .seats { grid-template-columns:1fr } .seats img { display:none } .mission { padding:11px 12px; gap:5px } .mission h2 { font-size:23px } .mission p { font-size:13px } #task { padding:7px 11px 8px; gap:3px } #task h2 { font-size:20px } #hub { gap:6px }
+@media(max-height:700px) { .seats { grid-template-columns:1fr } .seats img { display:none } .mission { padding:11px 12px; gap:5px } .mission h2 { font-size:23px } .mission p { font-size:13px } #task { padding:7px 11px 8px; gap:3px } #task h2 { font-size:20px } #hub { gap:6px } #modes button::before { display:none } .bout { flex-basis:222px; padding:12px } .bout h2 { font-size:23px } .bout p { font-size:13px }
   /* A new player reads and chooses, so the rooms make place for the painting. */
   #offer { grid-template-columns:1.35fr 1fr; padding:9px 12px; gap:7px } #offer>div { grid-column:1/-1 } #offer button { padding-inline:4px } #offer .go { font-size:17px }
   #hub:has(#offer:not([hidden])) #rooms { flex:0 0 44px; grid-template-columns:repeat(4,1fr); gap:5px } #hub:has(#offer:not([hidden])) #rooms button { min-height:44px; padding:4px 3px; justify-content:center; font-size:11.5px } #hub:has(#offer:not([hidden])) #rooms button::before { display:none } }
-@media(max-height:600px) { #task .fine { min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .atlas .dock button { min-height:44px } .atlas .dock { gap:6px; padding-top:6px } }
+@media(max-height:600px) { #quick>.fine { display:none } .bout { flex-basis:206px } #task .fine { min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .atlas .dock button { min-height:44px } .atlas .dock { gap:6px; padding-top:6px } }
 /* Narrow phones: words before icons. */
-@media(max-width:380px) { #task small { font-size:11px; letter-spacing:.05em } #task .pair [data-icon]::before,#quick::before { display:none } #quick { padding-inline:12px 34px } #spotTable>span { padding-inline:13px; font-size:16px } #rooms button { padding-left:11px; gap:9px; font-size:15px } #rooms button::before { width:22px; height:22px } #hub:has(#offer:not([hidden])) #rooms button { font-size:11px } }
-@media(max-width:350px) { #task .pair { gap:6px } #task .pair button { padding-inline:4px; font-size:15px } #mapRadio { flex-basis:44px } .lines section { grid-template-columns:72px 1fr } .spec h2 { font-size:18px } #wallet { gap:8px } .brand { font-size:16px } #place { font-size:16.5px } #hub:has(#offer:not([hidden])) #rooms { flex-basis:93px; grid-template-columns:1fr 1fr } #hub:has(#offer:not([hidden])) #rooms button { font-size:14px } .heads button,.units button,#kit button { font-size:12px } }
+@media(max-width:380px) { #task small { font-size:11px; letter-spacing:.05em } #task .pair [data-icon]::before { display:none } #modes button { padding-inline:12px 6px; font-size:17px } #spotTable>span { padding-inline:13px; font-size:16px } #rooms button { padding-left:11px; gap:9px; font-size:15px } #rooms button::before { width:22px; height:22px } #hub:has(#offer:not([hidden])) #rooms button { font-size:11px } }
+@media(max-width:350px) { #modes button { padding-inline:10px 4px; font-size:15.5px } #task .pair { gap:6px } #task .pair button { padding-inline:4px; font-size:15px } #mapRadio { flex-basis:44px } .lines section { grid-template-columns:72px 1fr } .spec h2 { font-size:18px } #wallet { gap:8px } .brand { font-size:16px } #place { font-size:16.5px } #hub:has(#offer:not([hidden])) #rooms { flex-basis:93px; grid-template-columns:1fr 1fr } #hub:has(#offer:not([hidden])) #rooms button { font-size:14px } .heads button,.units button,#kit button { font-size:12px } }
 /* A phone on its side: the picture on the left, everything to tap on the right. */
 @media(orientation:landscape) and (max-height:520px) {
   #vista:not([hidden]) { padding-top:0 } .window { --high:62dvh } #vistaLine { min-height:0 } #vista h2 { font-size:24px; margin:0 } #vistaGo { min-height:48px }

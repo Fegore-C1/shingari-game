@@ -12,6 +12,7 @@ import { createFlakScreen } from './ui/flak.js';
 import { createCourseScreen } from './ui/course.js';
 import { createHub } from './ui/hub.js';
 import { createMap } from './ui/map.js';
+import { createQuick } from './ui/quick.js';
 import { createRadio } from './ui/radio.js';
 import { createRegion } from './ui/region.js';
 import { createRouter } from './ui/router.js';
@@ -43,7 +44,7 @@ const screens = {}, go = createRouter(screens, refresh, name => session.mission.
 function deploy() {
   if (session.closed) return;
   if (art.ready || session.mission.flak) go(screens.vista.due() ? 'vista' : 'battle');
-  else go('squad', { from: document.body.dataset.screen === 'region' ? 'region' : 'hub' });
+  else go('squad', { from: session.quick ? 'quick' : document.body.dataset.screen === 'region' ? 'region' : 'hub' });
 }
 
 const shared = { session, options, storage, radio: createRadio(), go, deploy, refresh };
@@ -51,6 +52,7 @@ Object.assign(screens, createWorkshop(shared), {
   hub: createHub(shared),
   map: createMap(shared),
   region: createRegion(shared),
+  quick: createQuick(shared),
   squad: createSquad(shared),
   course: createCourseScreen(shared),
   story: createStory(shared),

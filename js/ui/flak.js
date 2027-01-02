@@ -3,19 +3,23 @@ import { createClock } from '../core/clock.js';
 import { assists, drill, waves, weapons } from '../data/flak.js';
 import { goalText } from '../data/goals.js';
 import { missions } from '../data/missions.js';
+import { games } from '../data/quick.js';
 import { settle } from '../save/progress.js';
 import { createDrill } from '../sim/drill.js';
 import { createFlak } from '../sim/flak.js';
+import { createRush, factor } from '../sim/rush.js';
 import { createFlakView, loadFlak } from '../view/flak.js';
 import { createAtmosphere } from './atmosphere.js';
 import { createPad } from './flakpad.js';
 import { flakIcons, icon } from './icons.js';
 import { reportPanel } from './report.js';
+import { boast, quickPause, quickReport, resultOf } from './tally.js';
 
 // The screen of the air defence: cabin, controls, start, pause and report. Rules are
 // in sim/flak.js, the picture in view/flak.js.
 const { lessons } = drill;
-const praise = 'Gut gemacht';
+const praise = 'Gut gemacht', SECONDS = games.rush.seconds;
+const number = n => n.toLocaleString('de-DE');
 
 export function createFlakScreen({ session, options, go }) {
   const section = $('flak'), cabin = $('cabin'), window_ = $('flakSky'), overlay = $('flakOverlay'), panel = $('flakPanel'), note = $('flakNote'), banner = $('flakBanner');
@@ -50,12 +54,19 @@ export function createFlakScreen({ session, options, go }) {
     // The guns push the cabin back a little.
     cabin.style.translate = s.firing && !options.calm ? `0 ${s.muzzle % 2 ? 1 : 0}px` : '';
   }
+  // The head line: how far it is on the left, what counts on the right with its bar.
+  function headline({ lesson, rush, base: { hp, full }, wave }) {
+    if (lesson) return [`${Math.min(lessons.length, lesson.step + 1)} / ${lessons.length}`, '', 'Übung', 100 * lesson.step / lessons.length, ''];
+    if (rush) return [Math.ceil(rush.left) + ' s', 'Punkte', number(rush.points), 100 * rush.left / SECONDS, rush.left > 10 ? '' : 'low'];
+    const base = Math.ceil(100 * hp / full);
+    return [`Welle ${Math.min(waves.length, wave + 1)} / ${waves.length}`, 'Basis', base + ' %', base, base > 50 ? '' : base > 25 ? 'low' : 'bad'];
+  }
   function instruments() {
-    const { s } = round, { lesson } = s, base = Math.ceil(100 * s.base.hp / s.base.full);
-    text($('flakWave'), lesson ? `${Math.min(lessons.length, lesson.step + 1)} / ${lessons.length}` : `Welle ${Math.min(waves.length, s.wave + 1)} / ${waves.length}`);
-    text($('flakBase'), lesson ? 'Übung' : base + ' %');
-    $('flakState').style.setProperty('--share', (lesson ? 100 * lesson.step / lessons.length : base) + '%');
-    $('flakState').dataset.tone = lesson || base > 50 ? '' : base > 25 ? 'low' : 'bad';
+    const { s } = round, { lesson, rush } = s, [way, label, value, share, tone] = headline(s);
+    text($('flakWave'), way);
+    text($('flakBase'), value);
+    $('flakState').style.setProperty('--share', share + '%');
+    Object.assign($('flakState').dataset, { label, tone });
     $('flakHeat').style.setProperty('--share', 100 * Math.min(1, s.heat) + '%');
     $('flakHeat').dataset.tone = s.resting ? 'rest' : s.heat > .75 ? 'hot' : '';
     text($('flakHeat').firstElementChild, s.resting ? 'kühlt ab' : 'MG');
@@ -65,11 +76,11 @@ export function createFlakScreen({ session, options, go }) {
       const button = $(kind === 'rocket' ? 'flakRocket' : 'flakGuided'), left = s.ammo[kind];
       button.dataset.state = !left ? 'empty' : round.can(kind) ? 'ready' : 'waiting';
       button.disabled = !left;
-      text(button.lastElementChild, !left ? 'leer' : kind === 'guided' && !round.locked() ? 'kein Ziel' : left + ' / ' + weapons[kind].count);
+      text(button.lastElementChild, !left ? 'leer' : kind === 'guided' && !round.locked() ? 'kein Ziel' : left + ' / ' + s.most[kind]);
     }
-    const words = lesson ? lesson.done ? praise : '' : s.t < s.until ? s.msg : '';
-    text(note, words);
-    note.dataset.tone = lesson ? 'good' : s.tone;
+    const news = s.t < s.until, row = !news && rush?.streak > 1;
+    text(note, lesson ? lesson.done ? praise : '' : news ? s.msg : row ? 'Serie ' + rush.streak + ' · Punkte × ' + number(factor(rush.streak)) : '');
+    note.dataset.tone = lesson || row ? 'good' : s.tone;
     if (lesson) teach(s);
   }
 
@@ -88,15 +99,18 @@ export function createFlakScreen({ session, options, go }) {
     text($('flakWords'), lesson.text);
     const choice = $('flakAssist');
     choice.hidden = lesson.key !== 'assist';
-    if (!choice.hidden) choice.replaceChildren(...assists.map(({ name }, i) => {
-      const button = make('button', { textContent: name, onclick() {
-        session.flak.set('assist', i);
-        round.choose(i);
-      } });
-      button.setAttribute('aria-pressed', String(i === s.assist));
-      return button;
-    }));
+    if (!choice.hidden) choice.replaceChildren(...helpers(i => round.choose(i)));
   }
+  // The three kinds of help, the chosen one is marked.
+  const helpers = chosen => assists.map(({ name }, i) => {
+    const button = make('button', { textContent: name, onclick() {
+      session.flak.set('assist', i);
+      for (const other of button.parentElement.children) other.setAttribute('aria-pressed', String(other === button));
+      chosen?.(i);
+    } });
+    button.setAttribute('aria-pressed', String(i === session.flak.assist));
+    return button;
+  });
 
   function frame(now) {
     if (phase !== 'play') return;
@@ -124,7 +138,7 @@ export function createFlakScreen({ session, options, go }) {
   function pause() {
     if (phase !== 'play') return;
     halt('pause');
-    show(exercise ? breakPanel() : reportPanel(round.s, null));
+    show(exercise ? breakPanel() : session.quick ? quickPause(round.s) : reportPanel(round.s, null));
   }
   function send(command) {
     if (!running()) return;
@@ -143,8 +157,8 @@ export function createFlakScreen({ session, options, go }) {
 
   function begin(training = false) {
     exercise = training;
-    const { assist } = session.flak;
-    round = training ? createDrill({ assist }) : createFlak({ mission: session.mission, level: session.level, assist, seed: 1 + Math.floor(Math.random() * 1e6) });
+    const { assist } = session.flak, seed = 1 + Math.floor(Math.random() * 1e6);
+    round = training ? createDrill({ assist }) : session.quick ? createRush({ assist, seed }) : createFlak({ mission: session.mission, level: session.level, assist, seed });
     round.s.practice = training || session.trial;
     section.classList.toggle('exercise', training);
     $('flakLesson').hidden = !training;
@@ -153,25 +167,34 @@ export function createFlakScreen({ session, options, go }) {
   }
   // The order stands over the quiet cabin. New players may practise first.
   function arrive() {
-    const m = session.mission, fresh = !session.flak.status;
+    const m = session.mission, fresh = !session.flak.status, { assist } = session.flak;
     phase = 'arrival';
     exercise = false;
-    round = createFlak({ mission: m, level: session.level, assist: session.flak.assist });
+    round = session.quick ? createRush({ assist }) : createFlak({ mission: m, level: session.level, assist });
     section.classList.remove('exercise');
     $('flakLesson').hidden = true;
     paint(true);
     instruments();
     overlay.className = 'orders';
+    const practise = fresh ? '<button data-step="practise">Erst üben · 2 Minuten</button>' : '';
+    if (session.quick) {
+      show(`<small>${m.sector} / Schnelles Spiel</small><h2>${m.title}</h2><p>${m.order}</p>
+        <p class="aims">Jeder Treffer in Folge zählt mehr und ruft mehr Gegner. Trifft einer die Basis oder entkommt er, endet die Serie.</p>
+        <p class="fine">${m.earn} Treffer in Folge: Rakete +1. Jede Angriffsdrohne: Lenkrakete +1. Zielhilfe:</p>
+        <div class="row"></div><button class="go" data-step="start">Los</button>${practise}<button class="quiet" data-step="quit">Zurück</button>`);
+      panel.querySelector('.row').replaceChildren(...helpers());
+      return;
+    }
     show(`<small>${m.sector} / Auftrag</small><h2>${m.title}</h2><p>${m.order}</p>
       <p class="aims">${m.stars.map(goal => '★ ' + goalText(goal)).join('<br>')}</p>
       <p class="fine">Links zielen, rechts feuern. Zielhilfe: ${assists[session.flak.assist].name}</p>
       <button class="go" data-step="start">Los</button>
-      ${fresh ? '<button data-step="practise">Erst üben · 2 Minuten</button>' : ''}`);
+      ${practise}`);
   }
   const breakPanel = () => `<small>${drill.sector}</small><h2>Pause</h2><p>${lessons[Math.min(lessons.length - 1, round.s.lesson.step)].text}</p>
     <button class="go" data-step="resume">Weiter</button><div class="pair"><button data-step="practise">Neu beginnen</button><button data-step="quit">Beenden</button></div>`;
-  const closing = () => `<small>${drill.title}</small><h2>Übung geschafft</h2><p>Du kennst jetzt alle Waffen. In der Mission gibt es ${weapons.rocket.count} Raketen und ${weapons.guided.count} Lenkraketen, Nachschub kommt keiner.</p>
-    ${playable() ? `<button class="go" data-step="mission">Mission ${twoDigits(gunnery + 1)} starten</button>` : ''}
+  const closing = () => `<small>${drill.title}</small><h2>Übung geschafft</h2><p>Du kennst jetzt alle Waffen. ${session.quick ? 'Im Schnellen Spiel verdienst du dir neue Raketen mit Treffern.' : `In der Mission gibt es ${weapons.rocket.count} Raketen und ${weapons.guided.count} Lenkraketen, Nachschub kommt keiner.`}</p>
+    ${session.quick ? '<button class="go" data-step="again">60 Sekunden starten</button>' : playable() ? `<button class="go" data-step="mission">Mission ${twoDigits(gunnery + 1)} starten</button>` : ''}
     <div class="pair"><button data-step="practise">Noch einmal</button><button data-step="quit">${playable() ? 'Zentrale' : 'Fertig'}</button></div>`;
   const gunnery = missions.findIndex(m => m.flak), playable = () => gunnery <= session.limit;
 
@@ -182,10 +205,16 @@ export function createFlakScreen({ session, options, go }) {
       session.flak.set('status', 'done');
       return curtain('Übung geschafft', '', () => show(closing()));
     }
+    if (session.quick) return tally(s);
     const result = settle(session.data, s);
     if (!s.practice) session.save();
     session.last = { level: s.level, result: s.result, t: s.t, kills: s.kills, flak: { assist: s.assist, base: Math.ceil(100 * s.base.hp / s.base.full), escaped: s.escaped }, stars: result.stars || 0 };
     curtain(s.result === 'win' ? 'Auftrag erfüllt' : 'Basis gefallen', s.result === 'win' ? s.msg : '', () => show(reportPanel(s, result, session.temporary)));
+  }
+  function tally(s) {
+    const result = resultOf(s), entry = session.records.enter('rush', result);
+    session.last = { quick: 'rush', ...result, t: s.t };
+    curtain('Zeit um', number(result.points) + ' Punkte', () => show(quickReport(s, entry, session.temporary)));
   }
   // Explosions and the falling machine finish first. A tap skips it.
   function curtain(title, words, done) {
@@ -230,7 +259,14 @@ export function createFlakScreen({ session, options, go }) {
     resume,
     practise: () => begin(true),
     mission() { session.level = gunnery; begin(); },
-    quit() { started(); go(exercise ? 'hub' : 'region'); },
+    quit() { started(); go(session.quick ? 'quick' : exercise ? 'hub' : 'region'); },
+    quick: () => go('quick'),
+    share: button => boast(button, 'rush', session.records.best.rush),
+    finish() {
+      overlay.hidden = true;
+      round.s.result = 'done';
+      finish();
+    },
     next() { session.level = Math.min(session.level + 1, missions.length - 1); go('squad'); },
     map: () => go('region'),
     squad: () => go('squad'),
@@ -242,7 +278,7 @@ export function createFlakScreen({ session, options, go }) {
     panel.innerHTML = html;
     for (const button of panel.querySelectorAll('[data-step]')) button.onclick = event => {
       event.stopPropagation();
-      steps[button.dataset.step]();
+      steps[button.dataset.step](button);
     };
     banner.hidden = true;
     overlay.hidden = false;

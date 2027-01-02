@@ -2,8 +2,10 @@ import { STEP } from '../data/rules.js';
 import { clamp } from '../core/math.js';
 import { assists, base, calls, enemies, pause, phases, sky, waves, weapons } from '../data/flak.js';
 
-// One round of the air defence. Same seed and same commands, same round. "drill" is
-// the exercise: no waves, nobody attacks, the rockets come back.
+// One round of the air defence. Same seed and same commands, same round. "free" is a
+// round without waves and without an end of its own: the exercise in sim/drill.js and
+// the quick game in sim/rush.js bring theirs. stock: rockets on board at the start,
+// haste: how much sooner the enemies are there. They attack as fast as ever.
 const { gun, rocket, guided } = weapons;
 const TAU = 2 * Math.PI;
 
@@ -15,14 +17,14 @@ export const reachOf = f => {
 };
 export const alive = f => f.hp > 0 && !f.gone;
 
-export function createFlak({ mission = {}, level = null, seed = 5000, assist = 1, drill = false } = {}) {
+export function createFlak({ mission = {}, level = null, seed = 5000, assist = 1, free = false, stock = { rocket: rocket.count, guided: guided.count }, haste = 1 } = {}) {
   const s = {
-    flak: true, mission, level, seed, drill, assist,
+    flak: true, mission, level, seed, assist,
     t: 0, result: null, share: 0,
     // Where the gun points, and how fast it turns.
     x: 0, y: 14, vx: 0, vy: 0, edge: 0,
     heat: 0, resting: 0, firing: false, next: 0, muzzle: 0,
-    ammo: { rocket: rocket.count, guided: guided.count }, ready: 0,
+    ammo: { ...stock }, most: stock, ready: 0,
     foes: [], shots: [], fx: [], lock: null, held: 0,
     base: { hp: base, full: base, hit: -9 },
     wave: 0, since: 0, sent: 0, resume: 1.5,
@@ -187,7 +189,7 @@ export function createFlak({ mission = {}, level = null, seed = 5000, assist = 1
   }
   function move(f, dt) {
     const kind = enemies[f.kind], { near, come, aims, sway } = kind, before = f.x;
-    f.age += dt;
+    f.age += dt * haste;
     f.clock += dt;
     f.flash = Math.max(0, f.flash - dt);
     if (f.kind === 'jet') return cross(f, dt, kind);
@@ -291,7 +293,7 @@ export function createFlak({ mission = {}, level = null, seed = 5000, assist = 1
     for (const e of s.fx) e.life -= STEP;
     s.fx = s.fx.filter(e => e.life > 0);
     s.foes = s.foes.filter(f => f.hp > 0 && !f.gone || f.kind === 'boss');
-    if (drill) return false;
+    if (free) return false;
     direct(STEP);
     s.share = Math.max(s.share, progress());
     // Falls the base, the mission is lost. The boss has to be beaten, waiting does not win.

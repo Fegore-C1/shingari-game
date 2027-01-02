@@ -47,7 +47,7 @@ export function createVista({ session, options, go }) {
     section: 'vista',
     title: '',
     // Whether the mission that is up opens with its place.
-    due: () => !seen.has(session.level) && !pictures[session.mission.look],
+    due: () => !session.quick && !seen.has(session.level) && !pictures[session.mission.look],
     // With a region it is only a look at the place, and leads back to its map.
     enter({ id } = {}) {
       const region = regions.find(r => r.id === id) ?? regionOf(session.level), section = $('vista');

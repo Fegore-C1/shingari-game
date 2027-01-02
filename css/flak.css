@@ -11,13 +11,13 @@
 #flakHead { position:absolute; z-index:2; inset:0 0 auto; display:grid; grid-template-columns:48px 1fr minmax(0,38%); gap:10px; align-items:center; padding:max(6px,env(safe-area-inset-top)) 12px 8px 8px; background:linear-gradient(#070d13 55%,transparent) }
 #flakPause { width:46px; height:44px; min-height:44px; padding:0; font-size:17px; border-image:none }
 #flakWave { font:700 17px/1 var(--font); color:var(--c); white-space:nowrap }
-#flakState { display:grid; gap:5px; font:700 15px/1 var(--font); text-align:right; font-variant-numeric:tabular-nums } #flakState::before { content:"Basis"; grid-area:1/1; justify-self:start; font-weight:500; color:var(--muted) } #flakState span { grid-area:1/1 }
-.exercise #flakState::before { content:"" }
+#flakState { display:grid; gap:5px; font:700 15px/1 var(--font); text-align:right; font-variant-numeric:tabular-nums } #flakState::before { content:attr(data-label); grid-area:1/1; justify-self:start; font-weight:500; color:var(--muted) } #flakState span { grid-area:1/1 }
 #flakState i,#flakHeat i { display:block; height:8px; --tone:var(--c); background:linear-gradient(90deg,var(--tone) var(--share,100%),#ffffff24 0); -webkit-mask:repeating-linear-gradient(105deg,#000 0 7px,#0000 0 9.5px); mask:repeating-linear-gradient(105deg,#000 0 7px,#0000 0 9.5px) }
 #flakState[data-tone=low] i { --tone:var(--a) } #flakState[data-tone=bad] i { --tone:#ff6a56 } #flakState[data-tone=low] span { color:var(--a) } #flakState[data-tone=bad] span { color:#ff9384 }
 
 #flakNote { position:absolute; z-index:2; top:calc(max(6px,env(safe-area-inset-top)) + 54px); left:12px; right:12px; width:fit-content; max-width:calc(100% - 24px); margin:0 auto; pointer-events:none; text-align:center; text-wrap:balance; font:600 14px/1.25 var(--font); --cut:5px; --fill:#0e1d26ee; border-left:3px solid var(--c); padding:7px 12px 7px 10px }
 #flakNote:empty { display:none } #flakNote[data-tone=bad] { --fill:#4a1a20f2; border-left-color:#ff6a56 } #flakNote[data-tone=info] { border-left-color:var(--a) }
+#flakPanel .row { margin:8px 0 14px } #flakPanel .row button { min-height:46px; margin:0; padding:4px; font-size:13.5px }
 
 #flakControls { position:absolute; z-index:2; inset:auto 0 0; max-width:560px; margin:auto; display:grid; grid-template-columns:clamp(116px,37vw,168px) minmax(0,1fr); gap:10px clamp(12px,4vw,30px); align-items:end; padding:0 12px max(14px,env(safe-area-inset-bottom)) }
 #flakPad { position:relative; aspect-ratio:1; border-radius:50%; touch-action:none; cursor:pointer; background:radial-gradient(#13232c 0 33%,#0c1820e6 34% 66%,#0e1c25f2); border:2px solid #4a7f88; box-shadow:0 0 0 4px #05080d99,inset 0 0 22px #000 }
@@ -47,7 +47,7 @@
 #assist button { padding:8px 3px; font-size:14px; min-height:50px } #assistNote { min-height:2.7em } #batteryGoals { white-space:pre-line; color:var(--a) } #batteryCard { min-height:170px } #batteryDrill { width:100% }
 #drillCard { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center } #drillCard[hidden] { display:none } #drillCard h2 { font-size:19px; margin:1px 0 2px }
 
-@media(max-width:350px) { #flakArms { gap:6px } #flakArms button { font-size:12px } #flakArms sub { font-size:11px } #flakControls { gap:8px 10px; padding-inline:9px } #assist button,#flakAssist button { padding-inline:1px; font-size:12.5px } }
+@media(max-width:350px) { #flakArms { gap:6px } #flakArms button { font-size:12px } #flakArms sub { font-size:11px } #flakControls { gap:8px 10px; padding-inline:9px } #assist button,#flakAssist button,#flakPanel .row button { padding-inline:1px; font-size:12.5px } }
 
 /* A phone on its side: thumbs left and right, the sky between them. */
 @media(orientation:landscape) and (max-height:520px) {

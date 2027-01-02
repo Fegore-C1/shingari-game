@@ -19,9 +19,11 @@ import { createCutin } from './cutin.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { reportPanel, outcome } from './report.js';
+import { boast, cardsPanel, quickPause, quickReport, resultOf } from './tally.js';
 
 // Runs one round from the approach to the report. Phases:
-// idle → arrival → play ⇄ pause → over → play (again) or another screen.
+// idle → arrival → play ⇄ pause → over → play (again) or another screen. In the quick
+// game the cards between two waves are a phase of their own: play ⇄ choice.
 export function createBattleScreen({ session, go }) {
   const stage = $('stage'), overlay = $('overlay'), panel = $('panel'), banner = $('banner');
   const draw = createRenderer(), hud = createHud(send), cutin = createCutin();
@@ -32,7 +34,7 @@ export function createBattleScreen({ session, go }) {
   const input = createInput($('field'), { round: running, send, pause });
   const aim = createAim($('field'), { round: running, send });
   const clock = createClock(() => round.step(input.axis(), input.forward()));
-  const setup = () => ({ level: session.level, ...session.squad, kit: session.kit, ranks: session.ranks });
+  const setup = () => ({ ...(session.quick ? { level: null, mission: session.mission } : { level: session.level }), ...session.squad, kit: session.kit, ranks: session.ranks });
 
   // The squad already stands on the map. This look at the field is a separate
   // round of one step and never becomes the real one.
@@ -50,8 +52,8 @@ export function createBattleScreen({ session, go }) {
     // A boss is introduced with its picture, that takes a moment longer.
     const scene = pictures[m.look], stay = scene ? 4300 : 2700;
     panel.style.setProperty('--stay', (stay - 1100) / 1000 + 's');
-    panel.innerHTML = `<div class="order">${scene ? `<img src="${scene}" alt="">` : ''}<small>${m.sector} / Auftrag</small><h2>${m.title}</h2><p>${m.order.replace(m.bossName, '<span class="whole">$&</span>')}</p><p class="aims">${m.stars.map(goal => '★ ' + goalText(goal)).join('<br>')}</p><i class="timer"></i></div>
-      <div class="ready"><p>${m.assault ? '<b>Vor</b> rechts unten: vorrücken. Seitlich ziehen: lenken.' : 'Ziehen: ausweichen. Gefeuert wird automatisch.'}<br>${officers[look.s.skill.leader].name} unten antippen: <b>${skills[look.s.skill.leader].name}</b>, einmal je Einsatz.</p><button class="go">Los</button></div>`;
+    panel.innerHTML = `<div class="order">${scene ? `<img src="${scene}" alt="">` : ''}<small>${m.sector} / Auftrag</small><h2>${m.title}</h2><p>${m.order.replace(m.bossName, '<span class="whole">$&</span>')}</p><p class="aims">${m.stars.map(goal => '★ ' + goalText(goal)).join('<br>') || m.brief}</p><i class="timer"></i></div>
+      <div class="ready"><p>${m.assault ? '<b>Vor</b> rechts unten: vorrücken. Seitlich ziehen: lenken.' : 'Ziehen: ausweichen. Gefeuert wird automatisch.'}<br>${officers[look.s.skill.leader].name} unten antippen: <b>${skills[look.s.skill.leader].name}</b>, ${m.ability ?? 'einmal je Einsatz'}.</p><button class="go">Los</button></div>`;
     overlay.onclick = start;
     // The transport enters at 1.1 s of its flight and lands after 1.6 more.
     const begin = performance.now() - 1100;
@@ -108,7 +110,22 @@ export function createBattleScreen({ session, go }) {
       hud(round.s, ended || !!lent && coach.update(round.s));
     }
     if (ended) finish();
+    else if (round.s.stand?.offer) choose();
     else request = requestAnimationFrame(frame);
+  }
+  // Three cards after each wave. Nothing moves until one is taken, and a finger that
+  // was still busy on the field takes none by accident.
+  const CALM = 350;
+  function choose() {
+    halt('choice');
+    draw(round.s);
+    hud(round.s, true);
+    const since = performance.now();
+    show(null, cardsPanel(round.s));
+    overlay.className = 'choice';
+    for (const button of panel.querySelectorAll('[data-card]')) button.onclick = () => {
+      if (performance.now() - since > CALM && round.take(+button.dataset.card)) resume();
+    };
   }
   function send(command, value) {
     const s = running();
@@ -139,6 +156,7 @@ export function createBattleScreen({ session, go }) {
   function pause() {
     if (phase !== 'play') return;
     halt('pause');
+    if (session.quick) return show(null, quickPause(round.s));
     if (!lent) return show(null);
     session.toCurrent();
     show(null, breakPanel({ step: round.s.course.step, level: session.level }));
@@ -146,10 +164,16 @@ export function createBattleScreen({ session, go }) {
   function finish() {
     halt('over');
     if (lent) return graduate();
+    if (session.quick) return tally();
     const { s } = round, result = settle(session.data, s);
     if (!s.practice) session.save();
     session.last = { level: s.level, result: s.result, t: s.t, kills: s.kills, loss: s.loss, leader: session.squad.leader, mode: session.squad.mode, kit: round.s.order, stars: result.stars || 0, gate: overrun(s) && outcome(s) };
     curtain(s, () => show(result));
+  }
+  function tally() {
+    const { s } = round, result = resultOf(s), entry = session.records.enter('stand', result);
+    session.last = { quick: 'stand', ...result, t: s.t, leader: session.squad.leader, mode: session.squad.mode, kit: s.order };
+    curtain(s, () => show(null, quickReport(s, entry, session.temporary)));
   }
   // The introduction leaves nothing behind but the note that it was played.
   function graduate() {
@@ -170,6 +194,9 @@ export function createBattleScreen({ session, go }) {
     session.toCurrent();
     next();
   }
+  window.addEventListener('keydown', event => {
+    if (phase === 'choice' && !event.repeat) panel.querySelector(`[data-card="${event.key - 1}"]`)?.click();
+  });
   // The round is over and already saved. Smoke, flags and falling soldiers finish
   // their movement for a moment, then the report opens. A tap skips it.
   function curtain(s, done) {
@@ -213,7 +240,15 @@ export function createBattleScreen({ session, go }) {
       go('squad');
     },
     map: () => go('region'),
-    squad: () => go('squad'),
+    squad: () => go('squad', { from: session.quick ? 'quick' : 'region' }),
+    quick: () => go('quick'),
+    share: button => boast(button, 'stand', session.records.best.stand),
+    // Whoever stops keeps what was reached so far.
+    finish() {
+      overlay.hidden = true;
+      round.s.result = 'lose';
+      finish();
+    },
     hub: () => lent ? leaveCourse(() => go('hub')) : go('hub'),
     campaign: () => leaveCourse(() => go('battle')),
     repeat() {
@@ -227,7 +262,7 @@ export function createBattleScreen({ session, go }) {
     for (const button of panel.querySelectorAll('[data-step]')) button.onclick = event => {
       // The next approach would take the same tap for its own.
       event.stopPropagation();
-      steps[button.dataset.step]();
+      steps[button.dataset.step](button);
     };
     banner.hidden = true;
     overlay.hidden = false;

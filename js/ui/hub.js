@@ -1,4 +1,4 @@
-import { $, text } from '../core/dom.js';
+import { $, text, twoDigits } from '../core/dom.js';
 import { missions } from '../data/missions.js';
 import { arms, chiefSlot, officers } from '../data/units.js';
 import { hub, places } from '../data/scenery.js';
@@ -7,8 +7,8 @@ import { upgradeCost } from '../save/progress.js';
 import { createAtmosphere } from './atmosphere.js';
 
 
-// The command centre: the table in the picture leads to the missions, the rooms
-// below it to the other screens.
+// The command centre: the table in the picture leads straight into the mission that
+// is up. Below it the rooms, then the two ways to play: the campaign and the quick game.
 export function createHub({ session, options, radio, go, deploy }) {
   const scene = $('scene'), weather = createAtmosphere($('sceneWeather'), options);
 
@@ -21,9 +21,10 @@ export function createHub({ session, options, radio, go, deploy }) {
     button.classList.toggle('news', news);
     button.setAttribute('aria-label', button.dataset.name + (news ? ' · ' + hint : ''));
   }
+  $('spotTable').onclick = deploy;
   // The view moves towards the table, then the map opens.
   let moving = null;
-  $('spotTable').onclick = () => {
+  $('career').onclick = () => {
     if (moving) return;
     const open = () => {
       moving = null;
@@ -33,11 +34,10 @@ export function createHub({ session, options, radio, go, deploy }) {
     moving = scene.animate([{ scale: 1, opacity: 1 }, { scale: 1.5, opacity: .2 }], { duration: 260, easing: 'ease-in' });
     moving.onfinish = open;
   };
-  $('quick').onclick = deploy;
-  // The first decision of a new player takes the place of the start button.
+  // The first decision of a new player takes the place of everything else to play.
   function offer(shown) {
     $('offer').hidden = !shown;
-    $('quick').hidden = shown;
+    $('modes').hidden = $('spotTable').hidden = shown;
   }
   $('offerSkip').onclick = () => {
     session.onboarding.set('skipped');
@@ -59,9 +59,12 @@ export function createHub({ session, options, radio, go, deploy }) {
       session.toCurrent();
       const { squad } = session, m = session.mission;
       const safe = session.data.goals.filter(Boolean).length;
-      text($('tableName'), `Missionen · ${safe}/${missions.length} gesichert`);
-      $('tableShare').style.setProperty('--share', 100 * safe / missions.length + '%');
-      text($('quickInfo'), m.title + ' · ' + (m.flak ? 'Flugabwehr' : officers[squad.leader].name + ' · ' + arms[squad.mode]));
+      text($('tableInfo'), 'Ausrücken · ' + (m.flak ? 'Flugabwehr' : officers[squad.leader].name + ' · ' + arms[squad.mode]));
+      text($('tableName'), twoDigits(session.level + 1) + ' ' + m.title);
+      text($('careerInfo'), `${safe} von ${missions.length} gesichert`);
+      $('careerShare').style.setProperty('--share', 100 * safe / missions.length + '%');
+      const { wave } = session.records.best.stand;
+      text($('quickInfo'), wave ? 'Rekord Welle ' + wave : 'Nachhut · Flugabwehr');
       room('spotDojo', affordable([0, 1, 2]), 'Ausbildung möglich');
       room('spotLab', affordable([3, 4, chiefSlot(squad.leader)]), 'Verbesserung möglich');
       const offered = first || session.onboarding.offered;

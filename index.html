@@ -22,10 +22,10 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/base.css?v=3d771709">
-  <link rel="stylesheet" href="css/menu.css?v=60ea76b7">
-  <link rel="stylesheet" href="css/battle.css?v=597f0a3c">
-  <link rel="stylesheet" href="css/flak.css?v=459d82c5">
+  <link rel="stylesheet" href="css/base.css?v=fbf310aa">
+  <link rel="stylesheet" href="css/menu.css?v=32c3599b">
+  <link rel="stylesheet" href="css/battle.css?v=326277ae">
+  <link rel="stylesheet" href="css/flak.css?v=f1f601c1">
   <!-- modules:start -->
   <script type="importmap">
   { "imports": {
@@ -39,6 +39,7 @@
     "./js/data/goals.js": "./js/data/goals.js?v=19fb87b9",
     "./js/data/missions.js": "./js/data/missions.js?v=ce05259e",
     "./js/data/pictures.js": "./js/data/pictures.js?v=8bffb9fd",
+    "./js/data/quick.js": "./js/data/quick.js?v=9fa997de",
     "./js/data/radio.js": "./js/data/radio.js?v=2e52f612",
     "./js/data/rules.js": "./js/data/rules.js?v=6383f43f",
     "./js/data/scenery.js": "./js/data/scenery.js?v=71eb9b43",
@@ -48,8 +49,8 @@
     "./js/data/supports.js": "./js/data/supports.js?v=a37fb513",
     "./js/data/units.js": "./js/data/units.js?v=196627ff",
     "./js/data/world.js": "./js/data/world.js?v=6bd35970",
-    "./js/main.js": "./js/main.js?v=07569e69",
-    "./js/save/backup.js": "./js/save/backup.js?v=6444fc5f",
+    "./js/main.js": "./js/main.js?v=1a6d81af",
+    "./js/save/backup.js": "./js/save/backup.js?v=67f35ce0",
     "./js/save/gunnery.js": "./js/save/gunnery.js?v=3183dce2",
     "./js/save/offline.js": "./js/save/offline.js?v=1926534e",
     "./js/save/onboarding.js": "./js/save/onboarding.js?v=abeff1eb",
@@ -57,30 +58,33 @@
     "./js/save/probe.js": "./js/save/probe.js?v=8e71106a",
     "./js/save/progress.js": "./js/save/progress.js?v=f2155645",
     "./js/save/record.js": "./js/save/record.js?v=657771c9",
-    "./js/save/session.js": "./js/save/session.js?v=1fc5fe88",
-    "./js/save/storage.js": "./js/save/storage.js?v=1f5f46e2",
+    "./js/save/records.js": "./js/save/records.js?v=22f8f7e6",
+    "./js/save/session.js": "./js/save/session.js?v=f3f9a45f",
+    "./js/save/storage.js": "./js/save/storage.js?v=971004a5",
     "./js/sim/assault.js": "./js/sim/assault.js?v=b51bef90",
     "./js/sim/assets.js": "./js/sim/assets.js?v=3f5ac0e9",
-    "./js/sim/battle.js": "./js/sim/battle.js?v=4fd19372",
+    "./js/sim/battle.js": "./js/sim/battle.js?v=1c2a87c0",
     "./js/sim/boats.js": "./js/sim/boats.js?v=c50b91ea",
     "./js/sim/combat.js": "./js/sim/combat.js?v=bfaafa9c",
     "./js/sim/control.js": "./js/sim/control.js?v=d746f890",
     "./js/sim/course.js": "./js/sim/course.js?v=5e4e86f0",
     "./js/sim/cover.js": "./js/sim/cover.js?v=b2e4662c",
     "./js/sim/cruiser.js": "./js/sim/cruiser.js?v=ea07c471",
-    "./js/sim/drill.js": "./js/sim/drill.js?v=576e96f0",
+    "./js/sim/drill.js": "./js/sim/drill.js?v=017d3fcb",
     "./js/sim/enemies.js": "./js/sim/enemies.js?v=463acd18",
     "./js/sim/finale.js": "./js/sim/finale.js?v=82954534",
-    "./js/sim/flak.js": "./js/sim/flak.js?v=2a4968a2",
+    "./js/sim/flak.js": "./js/sim/flak.js?v=e0de1e16",
     "./js/sim/force.js": "./js/sim/force.js?v=ce325d93",
     "./js/sim/formation.js": "./js/sim/formation.js?v=c103a4bd",
     "./js/sim/gate.js": "./js/sim/gate.js?v=7885f534",
-    "./js/sim/harm.js": "./js/sim/harm.js?v=e18d2950",
+    "./js/sim/harm.js": "./js/sim/harm.js?v=2cd2a7b6",
     "./js/sim/medics.js": "./js/sim/medics.js?v=02d21e48",
-    "./js/sim/objectives.js": "./js/sim/objectives.js?v=0084f32b",
+    "./js/sim/objectives.js": "./js/sim/objectives.js?v=a2290d29",
     "./js/sim/roller.js": "./js/sim/roller.js?v=dbe401a2",
+    "./js/sim/rush.js": "./js/sim/rush.js?v=b052e8b0",
     "./js/sim/siege.js": "./js/sim/siege.js?v=1c65b237",
     "./js/sim/skills.js": "./js/sim/skills.js?v=63d16856",
+    "./js/sim/stand.js": "./js/sim/stand.js?v=0633e37b",
     "./js/sim/strider.js": "./js/sim/strider.js?v=22cb68fb",
     "./js/sim/strikes.js": "./js/sim/strikes.js?v=60b264ad",
     "./js/sim/support.js": "./js/sim/support.js?v=e71bfded",
@@ -89,33 +93,35 @@
     "./js/ui/atmosphere.js": "./js/ui/atmosphere.js?v=67a1217b",
     "./js/ui/backup.js": "./js/ui/backup.js?v=fc74e45f",
     "./js/ui/battery.js": "./js/ui/battery.js?v=839f5c70",
-    "./js/ui/battle.js": "./js/ui/battle.js?v=77edf279",
+    "./js/ui/battle.js": "./js/ui/battle.js?v=15675e70",
     "./js/ui/center.js": "./js/ui/center.js?v=8da69f16",
     "./js/ui/coach.js": "./js/ui/coach.js?v=675c2b0a",
     "./js/ui/course.js": "./js/ui/course.js?v=9e7cd0c7",
     "./js/ui/cutin.js": "./js/ui/cutin.js?v=f53b5b9a",
     "./js/ui/directive.js": "./js/ui/directive.js?v=1ea3935f",
-    "./js/ui/feedback.js": "./js/ui/feedback.js?v=04f696d3",
-    "./js/ui/flak.js": "./js/ui/flak.js?v=f62a2271",
+    "./js/ui/feedback.js": "./js/ui/feedback.js?v=ca9e40f2",
+    "./js/ui/flak.js": "./js/ui/flak.js?v=ebaf9733",
     "./js/ui/flakpad.js": "./js/ui/flakpad.js?v=186a4e83",
     "./js/ui/hologram.js": "./js/ui/hologram.js?v=fc9c75a3",
-    "./js/ui/hub.js": "./js/ui/hub.js?v=860b8fe5",
-    "./js/ui/hud.js": "./js/ui/hud.js?v=fc8a9c69",
+    "./js/ui/hub.js": "./js/ui/hub.js?v=a04f99bc",
+    "./js/ui/hud.js": "./js/ui/hud.js?v=65e97417",
     "./js/ui/icons.js": "./js/ui/icons.js?v=77b90cdc",
     "./js/ui/input.js": "./js/ui/input.js?v=0e37976d",
     "./js/ui/map.js": "./js/ui/map.js?v=b52f4699",
     "./js/ui/previews.js": "./js/ui/previews.js?v=4eea7bb5",
+    "./js/ui/quick.js": "./js/ui/quick.js?v=e2fe2082",
     "./js/ui/radio.js": "./js/ui/radio.js?v=9bf20a81",
     "./js/ui/region.js": "./js/ui/region.js?v=d8977b51",
-    "./js/ui/report.js": "./js/ui/report.js?v=daee0e9f",
+    "./js/ui/report.js": "./js/ui/report.js?v=00ebf9a5",
     "./js/ui/router.js": "./js/ui/router.js?v=39ef0d95",
     "./js/ui/share.js": "./js/ui/share.js?v=b4dc6dd6",
     "./js/ui/sound.js": "./js/ui/sound.js?v=7bc04abd",
-    "./js/ui/squad.js": "./js/ui/squad.js?v=4b3a1bab",
+    "./js/ui/squad.js": "./js/ui/squad.js?v=2a1c8b7f",
     "./js/ui/story.js": "./js/ui/story.js?v=6e1bec3d",
+    "./js/ui/tally.js": "./js/ui/tally.js?v=0741bf80",
     "./js/ui/title.js": "./js/ui/title.js?v=14110373",
     "./js/ui/troops.js": "./js/ui/troops.js?v=e2d92d9e",
-    "./js/ui/vista.js": "./js/ui/vista.js?v=42bf0d2a",
+    "./js/ui/vista.js": "./js/ui/vista.js?v=faa15907",
     "./js/ui/workshop.js": "./js/ui/workshop.js?v=65fc6b31",
     "./js/view/advance.js": "./js/view/advance.js?v=48edb5ec",
     "./js/view/art.js": "./js/view/art.js?v=99a1a85d",
@@ -128,7 +134,7 @@
     "./js/view/effects.js": "./js/view/effects.js?v=1552be7d",
     "./js/view/fallen.js": "./js/view/fallen.js?v=cbcb328c",
     "./js/view/figures.js": "./js/view/figures.js?v=4281368e",
-    "./js/view/flak.js": "./js/view/flak.js?v=9c3ac630",
+    "./js/view/flak.js": "./js/view/flak.js?v=b4422104",
     "./js/view/goals.js": "./js/view/goals.js?v=e301e7d9",
     "./js/view/ground.js": "./js/view/ground.js?v=91de1b59",
     "./js/view/hostile.js": "./js/view/hostile.js?v=39d2aaba",
@@ -163,6 +169,7 @@
   <link rel="modulepreload" href="js/data/goals.js?v=19fb87b9">
   <link rel="modulepreload" href="js/data/missions.js?v=ce05259e">
   <link rel="modulepreload" href="js/data/pictures.js?v=8bffb9fd">
+  <link rel="modulepreload" href="js/data/quick.js?v=9fa997de">
   <link rel="modulepreload" href="js/data/radio.js?v=2e52f612">
   <link rel="modulepreload" href="js/data/rules.js?v=6383f43f">
   <link rel="modulepreload" href="js/data/scenery.js?v=71eb9b43">
@@ -172,8 +179,8 @@
   <link rel="modulepreload" href="js/data/supports.js?v=a37fb513">
   <link rel="modulepreload" href="js/data/units.js?v=196627ff">
   <link rel="modulepreload" href="js/data/world.js?v=6bd35970">
-  <link rel="modulepreload" href="js/main.js?v=07569e69">
-  <link rel="modulepreload" href="js/save/backup.js?v=6444fc5f">
+  <link rel="modulepreload" href="js/main.js?v=1a6d81af">
+  <link rel="modulepreload" href="js/save/backup.js?v=67f35ce0">
   <link rel="modulepreload" href="js/save/gunnery.js?v=3183dce2">
   <link rel="modulepreload" href="js/save/offline.js?v=1926534e">
   <link rel="modulepreload" href="js/save/onboarding.js?v=abeff1eb">
@@ -181,30 +188,33 @@
   <link rel="modulepreload" href="js/save/probe.js?v=8e71106a">
   <link rel="modulepreload" href="js/save/progress.js?v=f2155645">
   <link rel="modulepreload" href="js/save/record.js?v=657771c9">
-  <link rel="modulepreload" href="js/save/session.js?v=1fc5fe88">
-  <link rel="modulepreload" href="js/save/storage.js?v=1f5f46e2">
+  <link rel="modulepreload" href="js/save/records.js?v=22f8f7e6">
+  <link rel="modulepreload" href="js/save/session.js?v=f3f9a45f">
+  <link rel="modulepreload" href="js/save/storage.js?v=971004a5">
   <link rel="modulepreload" href="js/sim/assault.js?v=b51bef90">
   <link rel="modulepreload" href="js/sim/assets.js?v=3f5ac0e9">
-  <link rel="modulepreload" href="js/sim/battle.js?v=4fd19372">
+  <link rel="modulepreload" href="js/sim/battle.js?v=1c2a87c0">
   <link rel="modulepreload" href="js/sim/boats.js?v=c50b91ea">
   <link rel="modulepreload" href="js/sim/combat.js?v=bfaafa9c">
   <link rel="modulepreload" href="js/sim/control.js?v=d746f890">
   <link rel="modulepreload" href="js/sim/course.js?v=5e4e86f0">
   <link rel="modulepreload" href="js/sim/cover.js?v=b2e4662c">
   <link rel="modulepreload" href="js/sim/cruiser.js?v=ea07c471">
-  <link rel="modulepreload" href="js/sim/drill.js?v=576e96f0">
+  <link rel="modulepreload" href="js/sim/drill.js?v=017d3fcb">
   <link rel="modulepreload" href="js/sim/enemies.js?v=463acd18">
   <link rel="modulepreload" href="js/sim/finale.js?v=82954534">
-  <link rel="modulepreload" href="js/sim/flak.js?v=2a4968a2">
+  <link rel="modulepreload" href="js/sim/flak.js?v=e0de1e16">
   <link rel="modulepreload" href="js/sim/force.js?v=ce325d93">
   <link rel="modulepreload" href="js/sim/formation.js?v=c103a4bd">
   <link rel="modulepreload" href="js/sim/gate.js?v=7885f534">
-  <link rel="modulepreload" href="js/sim/harm.js?v=e18d2950">
+  <link rel="modulepreload" href="js/sim/harm.js?v=2cd2a7b6">
   <link rel="modulepreload" href="js/sim/medics.js?v=02d21e48">
-  <link rel="modulepreload" href="js/sim/objectives.js?v=0084f32b">
+  <link rel="modulepreload" href="js/sim/objectives.js?v=a2290d29">
   <link rel="modulepreload" href="js/sim/roller.js?v=dbe401a2">
+  <link rel="modulepreload" href="js/sim/rush.js?v=b052e8b0">
   <link rel="modulepreload" href="js/sim/siege.js?v=1c65b237">
   <link rel="modulepreload" href="js/sim/skills.js?v=63d16856">
+  <link rel="modulepreload" href="js/sim/stand.js?v=0633e37b">
   <link rel="modulepreload" href="js/sim/strider.js?v=22cb68fb">
   <link rel="modulepreload" href="js/sim/strikes.js?v=60b264ad">
   <link rel="modulepreload" href="js/sim/support.js?v=e71bfded">
@@ -213,33 +223,35 @@
   <link rel="modulepreload" href="js/ui/atmosphere.js?v=67a1217b">
   <link rel="modulepreload" href="js/ui/backup.js?v=fc74e45f">
   <link rel="modulepreload" href="js/ui/battery.js?v=839f5c70">
-  <link rel="modulepreload" href="js/ui/battle.js?v=77edf279">
+  <link rel="modulepreload" href="js/ui/battle.js?v=15675e70">
   <link rel="modulepreload" href="js/ui/center.js?v=8da69f16">
   <link rel="modulepreload" href="js/ui/coach.js?v=675c2b0a">
   <link rel="modulepreload" href="js/ui/course.js?v=9e7cd0c7">
   <link rel="modulepreload" href="js/ui/cutin.js?v=f53b5b9a">
   <link rel="modulepreload" href="js/ui/directive.js?v=1ea3935f">
-  <link rel="modulepreload" href="js/ui/feedback.js?v=04f696d3">
-  <link rel="modulepreload" href="js/ui/flak.js?v=f62a2271">
+  <link rel="modulepreload" href="js/ui/feedback.js?v=ca9e40f2">
+  <link rel="modulepreload" href="js/ui/flak.js?v=ebaf9733">
   <link rel="modulepreload" href="js/ui/flakpad.js?v=186a4e83">
   <link rel="modulepreload" href="js/ui/hologram.js?v=fc9c75a3">
-  <link rel="modulepreload" href="js/ui/hub.js?v=860b8fe5">
-  <link rel="modulepreload" href="js/ui/hud.js?v=fc8a9c69">
+  <link rel="modulepreload" href="js/ui/hub.js?v=a04f99bc">
+  <link rel="modulepreload" href="js/ui/hud.js?v=65e97417">
   <link rel="modulepreload" href="js/ui/icons.js?v=77b90cdc">
   <link rel="modulepreload" href="js/ui/input.js?v=0e37976d">
   <link rel="modulepreload" href="js/ui/map.js?v=b52f4699">
   <link rel="modulepreload" href="js/ui/previews.js?v=4eea7bb5">
+  <link rel="modulepreload" href="js/ui/quick.js?v=e2fe2082">
   <link rel="modulepreload" href="js/ui/radio.js?v=9bf20a81">
   <link rel="modulepreload" href="js/ui/region.js?v=d8977b51">
-  <link rel="modulepreload" href="js/ui/report.js?v=daee0e9f">
+  <link rel="modulepreload" href="js/ui/report.js?v=00ebf9a5">
   <link rel="modulepreload" href="js/ui/router.js?v=39ef0d95">
   <link rel="modulepreload" href="js/ui/share.js?v=b4dc6dd6">
   <link rel="modulepreload" href="js/ui/sound.js?v=7bc04abd">
-  <link rel="modulepreload" href="js/ui/squad.js?v=4b3a1bab">
+  <link rel="modulepreload" href="js/ui/squad.js?v=2a1c8b7f">
   <link rel="modulepreload" href="js/ui/story.js?v=6e1bec3d">
+  <link rel="modulepreload" href="js/ui/tally.js?v=0741bf80">
   <link rel="modulepreload" href="js/ui/title.js?v=14110373">
   <link rel="modulepreload" href="js/ui/troops.js?v=e2d92d9e">
-  <link rel="modulepreload" href="js/ui/vista.js?v=42bf0d2a">
+  <link rel="modulepreload" href="js/ui/vista.js?v=faa15907">
   <link rel="modulepreload" href="js/ui/workshop.js?v=65fc6b31">
   <link rel="modulepreload" href="js/view/advance.js?v=48edb5ec">
   <link rel="modulepreload" href="js/view/art.js?v=99a1a85d">
@@ -252,7 +264,7 @@
   <link rel="modulepreload" href="js/view/effects.js?v=1552be7d">
   <link rel="modulepreload" href="js/view/fallen.js?v=cbcb328c">
   <link rel="modulepreload" href="js/view/figures.js?v=4281368e">
-  <link rel="modulepreload" href="js/view/flak.js?v=9c3ac630">
+  <link rel="modulepreload" href="js/view/flak.js?v=b4422104">
   <link rel="modulepreload" href="js/view/goals.js?v=e301e7d9">
   <link rel="modulepreload" href="js/view/ground.js?v=91de1b59">
   <link rel="modulepreload" href="js/view/hostile.js?v=39d2aaba">
@@ -278,7 +290,7 @@
   <!-- modules:end -->
 </head>
 <body data-screen="hub">
-  <div id="title" role="img" aria-label="Shingari"><small>Testversion 15</small><img id="poster" src="art/start.webp" alt="" width="941" height="1671" fetchpriority="high"></div>
+  <div id="title" role="img" aria-label="Shingari"><small>Testversion 16</small><img id="poster" src="art/start.webp" alt="" width="941" height="1671" fetchpriority="high"></div>
 
   <header id="shell">
     <b class="brand">Shingari</b><h1 id="place"></h1>
@@ -294,7 +306,7 @@
       <img id="scenery" src="art/table.webp" alt="" width="894" height="961">
       <canvas id="sceneWeather" aria-hidden="true"></canvas>
       <i class="scan" aria-hidden="true"></i>
-      <button id="spotTable" aria-label="Kartentisch: Missionen öffnen"><span><b id="tableName">Missionen</b><i id="tableShare" class="meter"></i></span></button>
+      <button id="spotTable"><span><small id="tableInfo"></small><b id="tableName"></b></span></button>
     </div></div>
     <nav id="rooms" aria-label="Räume">
       <button id="spotDojo" data-icon="dojo" data-go="dojo" data-name="Ausbildung: Truppen trainieren"><span>Ausbildung</span></button>
@@ -303,13 +315,20 @@
       <button id="spotFeedback" data-icon="feedback" data-go="feedback" aria-label="Feedback zur Testversion geben"><span>Feedback</span></button>
     </nav>
     <div class="dock">
-      <button id="quick" class="go" data-icon="deploy">Ausrücken<sub id="quickInfo"></sub></button>
+      <div id="modes"><button id="career" class="go" data-icon="map"><span>Karriere<sub id="careerInfo"></sub></span><i id="careerShare" class="meter"></i></button><button id="quickGame" data-icon="quick" data-go="quick"><span>Schnelles Spiel<sub id="quickInfo"></sub></span></button></div>
       <div id="offer" hidden>
         <div><b>Einsatzzentrale</b><p>Sichere den südlichen Kontrollpunkt, bis die Versorgungstransporte durch sind. Dabei lernst du alle Grundlagen.</p></div>
         <button id="offerGo" class="go" data-go="course">Einführung starten<sub>empfohlen · 2 bis 3 Minuten</sub></button>
         <button id="offerSkip">Direkt zu Mission 01</button>
       </div>
     </div>
+  </section>
+
+  <section id="quick" class="view page" hidden>
+    <p class="fine">Eine kurze Runde zwischendurch. Keine Credits, hier zählt nur dein Rekord.</p>
+    <article class="bout" data-game="stand"><small>Bodentruppe · endlos</small><h2>Nachhut</h2><p>Haltet die Brücke, bis keiner mehr steht. Nach jeder Welle wählst du eine von drei Karten.</p><p class="best"></p><div class="pair"><button class="go" id="standGo">Spielen</button><button id="standShare">Rekord teilen</button></div></article>
+    <article class="bout" data-game="rush"><small>Luftstützpunkt · 60 Sekunden</small><h2>Flugabwehr</h2><p>Hol so viele vom Himmel, wie du kannst. Treffer in Folge bringen mehr Punkte und mehr Gegner.</p><p class="best"></p><div class="pair"><button class="go" id="rushGo">Spielen</button><button id="rushShare">Rekord teilen</button></div></article>
+    <div class="dock"><button data-go="hub" data-icon="back">Zurück zur Zentrale</button></div>
   </section>
 
   <section id="story" class="view" hidden>
@@ -413,7 +432,7 @@
       <textarea id="loadCode" rows="3" placeholder="Sicherungscode einfügen" autocapitalize="off" spellcheck="false" aria-label="Sicherungscode einfügen"></textarea>
       <input type="file" id="loadFile" class="unseen" accept=".txt,text/plain"><label for="loadFile" class="button">Datei wählen</label>
       <div id="loadFound" hidden></div><button id="loadUndo" class="quiet" hidden>Vorherigen Stand zurückholen</button></article>
-    <p class="release">Shingari <span id="release">Testversion 15</span> · <span id="build">5dd255b</span></p>
+    <p class="release">Shingari <span id="release">Testversion 16</span> · <span id="build">8e71aa3</span></p>
     <div class="dock"><button data-go="hub" data-icon="back">Zurück zur Zentrale</button></div>
   </section>
 
@@ -468,6 +487,6 @@
       <div class="pair"><button id="coachSkip" class="quiet">Aussteigen</button><button id="coachGo" class="go">Verstanden</button></div></div>
     <div id="overlay" hidden><article id="panel" role="dialog" aria-modal="true"></article></div>
   </section>
-  <script type="module" src="js/main.js?v=07569e69"></script>
+  <script type="module" src="js/main.js?v=1a6d81af"></script>
 </body>
 </html>

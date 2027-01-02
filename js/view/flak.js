@@ -1,6 +1,7 @@
 import { sized } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { base, enemies, sky, weapons } from '../data/flak.js';
+import { rush } from '../data/quick.js';
 import { alive, scaleAt } from '../sim/flak.js';
 
 // The air defence as the gunner sees it. "Sky" is the window: painted base, enemies,
@@ -186,6 +187,20 @@ export function createFlakView(canvas, panel) {
       else if (e.type === 'impact') glow(x, y, 16 * unit * (.5 + age), '255,150,80', .55 * (1 - age));
     }
   }
+  // What the last hit brought, rising from where it was. Only the quick game counts.
+  const RISE = .9;
+  function reward({ points, x, y, at: from }, t) {
+    const age = (t - from) / RISE;
+    if (age > 1) return;
+    const [px, py] = at(x, y);
+    g.font = '700 ' + (points > 300 ? 21 : 17) + 'px system-ui,sans-serif';
+    g.textAlign = 'center';
+    g.lineWidth = 4;
+    g.strokeStyle = `rgba(6,14,20,${.8 * (1 - age)})`;
+    g.fillStyle = `rgba(255,214,140,${Math.min(1, 2 - 2 * age)})`;
+    g.strokeText('+' + points, px, py - 16 - 30 * age);
+    g.fillText('+' + points, px, py - 16 - 30 * age);
+  }
   function ring(x, y, r, left) {
     glow(x, y, r * 1.1, '255,190,120', .75 * left);
     g.strokeStyle = `rgba(255,222,176,${.7 * left})`;
@@ -312,6 +327,7 @@ export function createFlakView(canvas, panel) {
   // Left radar, middle the target, right what is still to come. As in the painting
   // the outer screens are turned a little.
   let shown = -1;
+  const words = (line, x, y, size = 9, colour = '#b9f4f6', align = 'left') => { p.font = `600 ${size}px system-ui,sans-serif`; p.fillStyle = colour; p.textAlign = align; p.fillText(line, x, y); };
   function screens(s, held, force) {
     if (!force && s.t - shown < 1 / 14 && s.t >= shown) return;
     shown = s.t;
@@ -337,7 +353,6 @@ export function createFlakView(canvas, panel) {
       draw();
       p.restore();
     };
-    const words = (line, x, y, size = 9, colour = '#b9f4f6', align = 'left') => { p.font = `600 ${size}px system-ui,sans-serif`; p.fillStyle = colour; p.textAlign = align; p.fillText(line, x, y); };
     screen([[.102, .588], [.296, .584], [.284, .683], [.079, .695]], () => {
       const [mx, my, r] = [52, 60, 48], way = -Math.PI / 2 + s.x * Math.PI / 180;
       p.strokeStyle = '#79eef28c';
@@ -373,6 +388,7 @@ export function createFlakView(canvas, panel) {
       words(s.ammo.guided ? held < 1 ? 'erfasse …' : 'erfasst' : '', 50, 63, 8, held < 1 ? '#8fc6ca' : CYAN, 'center');
     });
     screen([[.712, .584], [.909, .588], [.927, .695], [.721, .681]], () => {
+      if (s.rush) return row(s);
       const share = s.base.hp / s.base.full, colour = share > .5 ? CYAN : share > .25 ? AMBER : RED;
       words('Basis ' + Math.ceil(100 * share) + ' %', 7, 14, 9, colour);
       for (let i = 0; i < 10; i++) {
@@ -382,6 +398,17 @@ export function createFlakView(canvas, panel) {
       words(s.kills + ' abgeschossen', 7, 44, 8.5);
       words(s.escaped + ' entkommen', 7, 58, 8.5, s.escaped ? AMBER : '#b9f4f6');
     });
+  }
+
+  // The quick game shows the row of hits and how many are missing for a rocket.
+  function row({ rush: { streak, top }, kills }) {
+    words('Serie ' + streak, 7, 14, 10, streak ? CYAN : '#8fc6ca');
+    for (let i = 0; i < rush.earn; i++) {
+      p.fillStyle = streak % rush.earn > i ? AMBER : '#ffffff1f';
+      p.fillRect(7 + i * 14, 20, 12, 8);
+    }
+    words('beste ' + top, 7, 44, 8.5);
+    words(kills + ' abgeschossen', 7, 58, 8.5);
   }
 
   return {
@@ -396,6 +423,7 @@ export function createFlakView(canvas, panel) {
       if (s.fall) fall(s);
       effects(s);
       shots(s);
+      if (s.rush?.pop) reward(s.rush.pop, s.t);
       if (!s.result) { outside(s); compass(s); sight(s, held); }
       // A hit on the base is felt, but never a flash over the whole window.
       const since = s.t - s.base.hit;

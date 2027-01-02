@@ -2,12 +2,14 @@ import { $, choice, text, twoDigits } from '../core/dom.js';
 import { course, lessons } from '../data/course.js';
 import { assists } from '../data/flak.js';
 import { missions } from '../data/missions.js';
+import { games } from '../data/quick.js';
 import { IMPRINT, REPOSITORY, SITE } from '../data/site.js';
 import { supports } from '../data/supports.js';
 import { officers, troops } from '../data/units.js';
 import { summary } from '../save/backup.js';
 import { played } from '../save/record.js';
 import { pass } from './share.js';
+import { recordLine } from './tally.js';
 
 const results = { win: 'geschafft', lose: 'überrannt', timeout: 'Zeit abgelaufen' };
 const systems = [[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Macintosh/, 'Mac'], [/Linux/, 'Linux']];
@@ -28,6 +30,7 @@ export function deviceName(agent, touches = 0) {
 export function lastRound(last) {
   if (!last) return 'noch keine';
   if (last.lesson !== undefined) return '00 ' + course.title + ', ' + (last.lesson < lessons.length ? 'ausgestiegen bei ' + lessons[last.lesson].title : 'abgeschlossen');
+  if (last.quick) return ['Schnelles Spiel ' + games[last.quick].title, recordLine(last.quick, last).replace(/^Rekord /, ''), Math.ceil(last.t) + ' s', ...(last.kit ? [officers[last.leader].name, troops[last.mode], last.kit.map(i => supports[i].name).join(' + ')] : [])].join(', ');
   if (last.flak) return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.result === 'win' ? 'geschafft' : 'Basis gefallen') + ' nach ' + Math.ceil(last.t) + ' s', last.kills + ' Abschüsse', last.flak.escaped + ' entkommen', 'Basis ' + last.flak.base + ' %', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), 'Zielhilfe ' + assists[last.flak.assist].name].join(', ');
   return [twoDigits(last.level + 1) + ' ' + missions[last.level].title, (last.gate || results[last.result]) + ' nach ' + Math.ceil(last.t) + ' s',
     last.kills + ' Abschüsse', last.loss + ' Verluste', ...(last.stars ? [last.stars + ' von 3 Sternen'] : []), officers[last.leader].name, troops[last.mode], ...(last.kit ? [last.kit.map(i => supports[i].name).join(' + ')] : [])].join(', ');
@@ -56,7 +59,7 @@ export function createFeedback({ session, offline }) {
     'Letzte Runde: ' + lastRound(session.last)
   ];
   const message = () => compose(words.value, rating, facts());
-  const where = last => last && (last.lesson !== undefined ? course.title : missions[last.level].title);
+  const where = last => last && (last.lesson !== undefined ? course.title : (games[last.quick] ?? missions[last.level]).title);
   const title = () => ['Feedback', where(session.last), rating].filter(Boolean).join(' · ');
   function update() {
     text($('feedbackFacts'), facts().join('\n'));

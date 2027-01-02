@@ -2,7 +2,7 @@
 // tools/build.mjs. A changed file gives a new version, and browsers notice a
 // new version because this file has changed.
 /* list:start */
-const VERSION = '59e97e7d0e66';
+const VERSION = '7c714d9e3f34';
 const FILES = [
   'art/armor.webp',
   'art/aviation.webp',
@@ -44,6 +44,7 @@ const FILES = [
   'art/learn-squad.webp',
   'art/learn-supply.webp',
   'art/maps/basin.webp',
+  'art/maps/bridge.webp',
   'art/maps/checkpoint.webp',
   'art/maps/core.webp',
   'art/maps/lock.webp',
@@ -81,6 +82,8 @@ const FILES = [
   'art/pose-pass.webp',
   'art/pose-run.webp',
   'art/pump.webp',
+  'art/quick/rush.webp',
+  'art/quick/stand.webp',
   'art/squad.webp',
   'art/start.webp',
   'art/story-base.webp',
@@ -115,6 +118,7 @@ const FILES = [
   'js/data/goals.js',
   'js/data/missions.js',
   'js/data/pictures.js',
+  'js/data/quick.js',
   'js/data/radio.js',
   'js/data/rules.js',
   'js/data/scenery.js',
@@ -133,6 +137,7 @@ const FILES = [
   'js/save/probe.js',
   'js/save/progress.js',
   'js/save/record.js',
+  'js/save/records.js',
   'js/save/session.js',
   'js/save/storage.js',
   'js/sim/assault.js',
@@ -155,8 +160,10 @@ const FILES = [
   'js/sim/medics.js',
   'js/sim/objectives.js',
   'js/sim/roller.js',
+  'js/sim/rush.js',
   'js/sim/siege.js',
   'js/sim/skills.js',
+  'js/sim/stand.js',
   'js/sim/strider.js',
   'js/sim/strikes.js',
   'js/sim/support.js',
@@ -181,6 +188,7 @@ const FILES = [
   'js/ui/input.js',
   'js/ui/map.js',
   'js/ui/previews.js',
+  'js/ui/quick.js',
   'js/ui/radio.js',
   'js/ui/region.js',
   'js/ui/report.js',
@@ -189,6 +197,7 @@ const FILES = [
   'js/ui/sound.js',
   'js/ui/squad.js',
   'js/ui/story.js',
+  'js/ui/tally.js',
   'js/ui/title.js',
   'js/ui/troops.js',
   'js/ui/vista.js',

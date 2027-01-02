@@ -1,5 +1,6 @@
 import { fitKit } from '../data/supports.js';
 import { packed, readProgress, writeProgress, starsOf } from './progress.js';
+import { recordsOf } from './records.js';
 import { KEYS, readJson } from './storage.js';
 
 // The saved game as one line of text. It can be copied into a note, sent or
@@ -22,7 +23,8 @@ function squadOf(value) {
 }
 
 export function encode(storage) {
-  const data = { p: packed(readProgress(storage)), s: squadOf(readJson(storage, KEYS.squad)) };
+  const quick = readJson(storage, KEYS.quick);
+  const data = { p: packed(readProgress(storage)), s: squadOf(readJson(storage, KEYS.squad)), ...(quick && { q: recordsOf(quick) }) };
   const body = toText(data);
   return MARK + ':' + body + ':' + checksum(body);
 }
@@ -35,7 +37,8 @@ export function decode(text) {
   const data = fromText(found[1]);
   // The game's own reader checks the numbers and limits every value.
   const progress = readProgress({ getItem: key => key === KEYS.progress ? JSON.stringify(data.p) : null });
-  return { progress, squad: squadOf(data.s) };
+  // Codes up to Testversion 15 know nothing about the quick games.
+  return { progress, squad: squadOf(data.s), quick: data.q ? recordsOf(data.q) : null };
 }
 
 export function restore(storage, backup) {
@@ -43,6 +46,7 @@ export function restore(storage, backup) {
   try { storage.setItem(KEYS.replaced, encode(storage)); } catch {}
   writeProgress(storage, backup.progress);
   if (backup.squad) storage.setItem(KEYS.squad, JSON.stringify(backup.squad));
+  if (backup.quick) storage.setItem(KEYS.quick, JSON.stringify(backup.quick));
 }
 export const before = storage => {
   const code = storage.getItem(KEYS.replaced);
